@@ -22,7 +22,7 @@ unless there is a physical or geometric reason to rescale it, and each such
 rescale is stated.
 """
 
-from isaaclab.utils import configclass
+from isaaclab.utils.configclass import configclass  # IsaacLab 3.0: moved out of isaaclab.utils
 
 from .chitrak_flat_env_cfg import ChitrakFlatEnvCfg
 

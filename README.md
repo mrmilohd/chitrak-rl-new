@@ -216,8 +216,12 @@ ps aux | grep -E "train_chitrak|isaaclab" | grep -v grep
 ## 6. Video
 
 **Native RTX recording works on this machine.** The 5070 Ti has RT cores, so `main`'s
-"never pass `--video`" warning does not apply — that was a T4 limitation, where `--video` loaded
-`rtx.raytracing.plugin` and hung forever compiling shaders.
+"never pass `--video` to `play.py`" warning does not apply — that was a T4 limitation, where
+`--video` loaded `rtx.raytracing.plugin` and hung forever compiling shaders.
+
+There are two ways to record. Use the second one for anything you actually want to look at.
+
+### 6.1 Quick replay of a checkpoint
 
 ```bash
 cd $ISAACLAB_PATH
@@ -226,28 +230,132 @@ cd $ISAACLAB_PATH
   --video --video_length 200 --viz none
 ```
 
-Output lands **inside the run directory**, next to the checkpoints:
+Output goes **inside the run directory**, next to the checkpoints:
 
 ```
 $ISAACLAB_PATH/logs/rsl_rl/chitrak_walk/<timestamp>/videos/play/rl-video-step-0.mp4
 ```
 
-This is Isaac Lab 3.0's convention — **not** the repo's `video_logs/runN/` layout, so the
+This uses Isaac Lab 3.0's own convention — **not** the repo's `video_logs/runN/` layout, so the
 run-dir → `runN` mapping (and the `.registry` guessing hazard `main` warns about) is moot here.
 
-`play_chitrak3.py` launches the app with `enable_cameras=True`, which native recording requires,
-and applies the same pre-launch ordering fix as the trainer.
+It replays whatever the env's command sampler produces, from a **static** camera 13 m away. Fine
+as a smoke test; the robot is a speck and you cannot choose what it does.
 
-The `play_log_chitrak.py` → `mujoco/replay_to_mp4.py` pipeline remains useful for **offline
-trajectory analysis** (foot heights, duty factors from the `.npz`) — just not for rendering.
+### 6.2 Scripted commands, one video per command (recommended)
+
+`drive_chitrak.py` holds explicit `(vx, vy, wz)` commands for fixed durations and writes a separate
+mp4 per phase, with a **zoomed camera that follows the robot**:
+
+```bash
+cd $ISAACLAB_PATH
+./isaaclab.sh -p $HOME/chitrak_ws/chitrak-rl-new/drive_chitrak.py \
+  --checkpoint $ISAACLAB_PATH/logs/rsl_rl/chitrak_walk/<timestamp>/model_999.pt
+```
+
+Writes to `run_results/commands/`:
+
+```
+vx050.mp4  vx025.mp4  stop.mp4  vy030.mp4  diag_vx035_vy020.mp4  yaw050_ood.mp4
+```
+
+It also prints a commanded-vs-achieved table, which is the actual deliverable — the video just
+shows you *how* it achieved it:
+
+```
+phase                        cmd vx  ach vx  cmd vy  ach vy  cmd wz  ach wz
+forward   vx=0.50              0.50   0.496    0.00   0.003    0.00   0.002
+strafe    vy=0.30              0.00  -0.010    0.30   0.302    0.00  -0.221
+diagonal  vx=0.35 vy=0.20      0.35   0.342    0.20   0.186    0.00   0.023
+YAW       wz=0.50 (OOD)        0.00   0.003    0.00   0.001    0.50   0.022
+```
+
+Note the yaw row: `ang_vel_z` is pinned to `(0.0, 0.0)` during training
+(`chitrak_walk_env_cfg.py`, `heading_command=False`), so **this policy cannot turn on command** —
+it delivers ~4 % of a commanded 0.5 rad/s. That phase is deliberately out of distribution. Widening
+`ranges.ang_vel_z` is a *training* change, not an evaluation one.
+
+Useful flags: `--phase_steps` (default 200 = 4 s @ 50 Hz), `--cam_dist` / `--cam_height`,
+`--out_dir`, `--task`, `--fps`.
+
+### 6.3 Getting a good video — the four things that will silently break it
+
+Each of these fails **without an error message**, which is what makes them expensive.
+
+**1. The camera will not follow unless a visualizer is declared at launch.**
+This is the big one. `ManagerBasedEnv` only builds the tracking controller when:
+
+```python
+if (self.sim.has_gui or self.sim.has_active_visualizers()) and has_kit():
+    self.viewport_camera_controller = ViewportCameraController(self, self.cfg.viewer)
+else:
+    self.viewport_camera_controller = None      # <-- tracking silently no-ops
+```
+
+and `has_active_visualizers()` is:
+
+```python
+bool(get_setting("/isaaclab/visualizer/types")) or bool(get_setting("/isaaclab/video/auto_start_kit"))
+```
+
+`AppLauncher` sets `/isaaclab/visualizer/types` from its `visualizer` argument, so you need:
+
+```python
+AppLauncher(headless=True, enable_cameras=True, visualizer=["kit"])   # <-- visualizer is REQUIRED
+```
+
+Without it the controller is `None`, `ViewerCfg.origin_type="asset_root"` does nothing, the camera
+stays wherever `ViewerCfg.eye` put it at construction, and the robot walks out of frame in ~1 s.
+**It is not a headless limitation** — headless tracking works fine once the setting is present.
+(The official `--video` path works because it sets the other setting, `auto_start_kit`.)
+`drive_chitrak.py` prints `camera controller: ACTIVE (tracking)` at startup — if it says
+`None (STATIC!)`, this is why.
+
+**2. Turn off the command debug arrows when zoomed in.**
+Isaac Lab draws velocity-command arrows above the base. At a 1.3 m camera distance they completely
+obscure a 0.24 m robot — the first zoomed render was a full-frame green arrow and nothing else:
+
+```python
+env_cfg.commands.base_velocity.debug_vis = False
+```
+
+**3. Camera distance and phase length must move together.**
+If the camera cannot track (see 1), the robot travels `phase_steps / 50 * vx` metres out of a fixed
+frame — 4 s at 0.5 m/s is 2 m, far outside a 1.3 m shot. With tracking active this stops mattering;
+without it, either pull the camera back or shorten the phases.
+
+**4. Frame 0 is black.** The RTX renderer has not produced anything on the first `render()` call.
+Harmless — one frame at 50 fps — but drop it if you need a clean first frame.
+
+### 6.4 Two rsl-rl 5.0.1 API notes for any eval script
+
+Both differ from rsl-rl 3.0.1 and produce confusing errors:
+
+```python
+agent_cfg = handle_deprecated_rsl_rl_cfg(agent_cfg, metadata.version("rsl-rl-lib"))
+# required before OnPolicyRunner(...), else:
+#   TypeError: MLPModel.__init__() got an unexpected keyword argument 'stochastic'
+
+obs = env.get_observations()          # returns obs ONLY
+# obs, _ = env.get_observations()  ->  ValueError: not enough values to unpack
+```
+
+### 6.5 Where the files go, and git
+
+`run_results/` is **not** committed — `.gitignore` excludes `*.mp4`. Videos are build artefacts;
+regenerate them from a checkpoint with the command above. Download them with the VSCode Explorer
+(right-click → Download) or `scp`; they cannot be played in the editor over Remote-SSH.
+
+### 6.6 The MuJoCo pipeline
+
+`play_log_chitrak.py` → `mujoco/replay_to_mp4.py` remains useful for **offline trajectory analysis**
+(foot heights, duty factors from the `.npz`) — just not for rendering, which is now native.
 
 ### Interactive viewing (optional)
 
 Isaac Sim supports WebRTC livestreaming via `--livestream 2`. It needs **TCP 49100** and
 **UDP 47998** reachable from the client; `ssh -L` cannot forward UDP, so use the LAN address or a
 VPN. The endpoints have **no authentication or encryption** — never expose them publicly.
-
----
 
 ## 7. Code changes on this branch
 

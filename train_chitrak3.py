@@ -1,10 +1,12 @@
 """Isaac Lab 3.0 launcher for the Chitrak tasks.
 
-Replaces train_chitrak.py on the Isaac Sim 6.0.1 / Isaac Lab 3.0 stack.
+Replaces main's train_chitrak.py (removed on this branch) for the Isaac Sim 6.0.1 /
+Isaac Lab 3.0 stack.
 
 Why a new file:
   * IsaacLab 3.0 deprecates scripts/reinforcement_learning/rsl_rl/train.py (the
-    script train_chitrak.py delegates to) in favour of train_rsl_rl.py, driven by
+    script main's train_chitrak.py delegated to) in favour of train_rsl_rl.py,
+    driven by
     `./isaaclab.sh train --rl_library rsl_rl`.
   * train_rsl_rl.py does `from common import (...)`, and common.py lives one
     directory up, so that dir must be on sys.path.
@@ -12,7 +14,7 @@ Why a new file:
     (train_rsl_rl.py:35) — so chitrak_isaac must be imported at that same point,
     before the simulation app launches.
 
-Usage mirrors the old launcher:
+Usage:
     python train_chitrak3.py --task Isaac-Velocity-Flat-Chitrak-Walk-v0 \
         --num_envs 4 --max_iterations 3 --viz none
 """

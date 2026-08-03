@@ -21,7 +21,7 @@ cd chitrak-rl-new
 
 ## 1. Why this branch exists
 
-`main`'s `README_main.md` and `MIGRATION.md` were written for a **Tesla T4** on the CUDA 12 /
+`main`'s docs (preserved here as `README_main.md`) were written for a **Tesla T4** on the CUDA 12 /
 driver 580 generation. Every hard constraint they state is specific to Isaac Sim 5.1.0, and **all of
 them invert on this machine**:
 
@@ -73,10 +73,10 @@ kratos sits squarely in the Isaac Sim 6.0 generation.
 ### Pins that are not optional
 
 - **`wandb<=0.26`** — 0.27+ requires `click>=8.2.0`, but `isaacsim-kernel` pins `click==8.1.7`;
-  installing both is `ResolutionImpossible`. *(This bug also exists on `main`: its
+  installing both is `ResolutionImpossible`. *(This bug also exists on the `main` branch: its
   `requirements.txt` pins `wandb==0.28.0`, which cannot resolve against Isaac Sim at all. It only
-  ever worked because `MIGRATION.md` installed wandb in a **separate** pip call, so pip never
-  performed a joint resolution.)*
+  ever worked because `MIGRATION.md` there installed wandb in a **separate** pip call, so pip
+  never performed a joint resolution.)*
 - **`psutil==5.9.8`**, **`typing_extensions==4.12.2`** — `isaacsim-kernel` pins these;
   `isaaclab_mimic` pulls `ipython`, which drags newer ones in.
 - **torch must be installed explicitly from the cu128 index.** Resolving transitively gives the
@@ -174,7 +174,7 @@ Expect learning iterations to print and a run dir under
 
 ## 5. Train
 
-**Use `train_chitrak3.py`, not `train_chitrak.py`.**
+The trainer on this branch is **`train_chitrak3.py`**.
 
 ```bash
 cd $ISAACLAB_PATH
@@ -182,8 +182,9 @@ cd $ISAACLAB_PATH
   --task Isaac-Velocity-Flat-Chitrak-Walk-v0 --num_envs 4096 --max_iterations 1000 --viz none
 ```
 
-`train_chitrak.py` delegates to `scripts/reinforcement_learning/rsl_rl/train.py`, which Isaac Lab
-3.0 **deprecates** in favour of `train_rsl_rl.py` / `./isaaclab.sh train`.
+It replaces `main`'s `train_chitrak.py` (removed here — see [§7](#7-code-changes-on-this-branch)),
+which delegated to `scripts/reinforcement_learning/rsl_rl/train.py`. Isaac Lab 3.0 **deprecates**
+that script in favour of `train_rsl_rl.py` / `./isaaclab.sh train`.
 
 Three non-obvious things `train_chitrak3.py` handles — each a hard failure otherwise:
 
@@ -367,8 +368,16 @@ Only three, all mechanical. The robot cfg, USD asset, reward terms and env struc
 | `policy = RslRlPpoActorCriticCfg(...)` → separate `actor` / `critic` `RslRlMLPModelCfg` | `agents/rsl_rl_ppo_cfg.py` | rsl-rl 5.0.1 API, matching Go2's config in Isaac Lab 3.0. `actor_hidden_dims`→`actor.hidden_dims`, `init_noise_std`→`actor.distribution_cfg.init_std`; `algorithm` unchanged. **All tuned values carried over exactly**, along with the full tuning commentary. |
 | New launchers | `train_chitrak3.py`, `play_chitrak3.py` | See [§5](#5-train). |
 
-`train_chitrak.py`, `play_chitrak.py`, `train_and_record.sh`, `record_chitrak.sh`, `auto_record.sh`
-and `install.sh` are left untouched for `main` — **they do not work on this branch's stack.**
+### Files removed on this branch
+
+This branch is **standalone for kratos**, so the Isaac Sim 5.1.0 / Isaac Lab 2.3.2 tooling has been
+deleted rather than left to mislead: `install.sh`, `requirements.txt`, `train_chitrak.py`,
+`play_chitrak.py`, `train_and_record.sh`, `record_chitrak.sh`, `auto_record.sh` and `MIGRATION.md`.
+None of them can run on Blackwell + driver 595 — see [§1](#1-why-this-branch-exists). They remain on
+`main` for T4-class hardware; `git show main:<file>` retrieves any of them.
+
+`play_log_chitrak.py` and `mujoco/` are **kept** — superseded for rendering, still used for offline
+`.npz` trajectory analysis (see [§6.6](#66-the-mujoco-pipeline)).
 
 ---
 
@@ -398,6 +407,10 @@ Verified working on kratos:
 ## 9. Everything else
 
 For the robot, reward design, the reward exploits found, the init-pose root cause and the open
-gait-quality problem, see **`README_main.md`** (this branch's copy of `main`'s README) and
-`MIGRATION.md`. Those sections are hardware-independent and still apply in full — only the
-installation and launcher instructions are superseded here.
+gait-quality problem, see **`README_main.md`** — this branch's copy of `main`'s README, kept
+precisely because that material is hardware-independent and still applies in full. Only its
+installation and launcher instructions are superseded here (it describes files this branch has
+removed; see [§7](#7-code-changes-on-this-branch)).
+
+The longer-form gotchas dossier lives in `MIGRATION.md` on the `main` branch:
+`git show main:MIGRATION.md`.

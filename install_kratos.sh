@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Chitrak locomotion stack for KRATOS (RTX 5070 Ti / Blackwell, driver 595.x).
 #
-# This is NOT install.sh. install.sh builds the Isaac Sim 5.1.0 / Isaac Lab 2.3.2
-# stack, which CANNOT RUN on this machine -- Isaac Sim 5.1.0 segfaults in its RTX
-# renderer on Blackwell with driver 595. See README.md on this branch for the
-# evidence. This script builds the Isaac Sim 6.0.1 / Isaac Lab 3.0 stack instead.
+# Replaces main's install.sh (removed on this branch), which built the Isaac Sim
+# 5.1.0 / Isaac Lab 2.3.2 stack -- that CANNOT RUN here: Isaac Sim 5.1.0 segfaults
+# in its RTX renderer on Blackwell with driver 595 (evidence in README.md section 1).
+# This builds the Isaac Sim 6.0.1 / Isaac Lab 3.0 stack instead.
 #
 #   ./install_kratos.sh
 #
@@ -76,7 +76,7 @@ done
 
 step "6/7  RL + project dependencies"
 # rsl-rl 5.0.1 is Isaac Lab 3.0's pin (2.3.2 used 3.0.1).
-# NOTE: the share_cnn_encoders patch that install.sh applies is NOT needed here --
+# NOTE: the share_cnn_encoders patch main's install.sh applies is NOT needed here --
 # that existed only because Isaac Lab 2.3.2 declared a kwarg rsl-rl 3.0.1 rejected.
 pip install -q "rsl-rl-lib==5.0.1" "gymnasium==1.2.1" mujoco imageio imageio-ffmpeg scipy
 # wandb must stay <=0.26: 0.27+ needs click>=8.2.0 while isaacsim-kernel pins

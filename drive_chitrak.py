@@ -30,7 +30,12 @@ _pre = argparse.ArgumentParser(add_help=False)
 _pre.add_argument("--checkpoint", required=True)
 _pre.add_argument("--task", default="Isaac-Velocity-Flat-Chitrak-Walk-Play-v0")
 _pre.add_argument("--phase_steps", type=int, default=200, help="steps per phase (50 Hz)")
-_pre.add_argument("--out_dir", default=str(_REPO / "run_results" / "commands"))
+_pre.add_argument("--out_dir", default=str(_REPO / "run_results" / "run1"))
+_pre.add_argument("--single", action="store_true",
+                  help="write ONE continuous mp4 of the whole sequence instead of one per phase")
+_pre.add_argument("--single_name", default="full_sequence.mp4")
+_pre.add_argument("--sequence", choices=["basic", "full"], default="basic",
+                  help="'full' adds turning phases (only meaningful if ang_vel_z was trained)")
 _pre.add_argument("--cam_dist", type=float, default=1.3,
                   help="camera distance along the diagonal; smaller = more zoomed in")
 _pre.add_argument("--cam_height", type=float, default=0.7, help="camera height above the robot")
@@ -61,14 +66,35 @@ from isaaclab_tasks.utils.parse_cfg import load_cfg_from_registry, parse_env_cfg
 import chitrak_isaac  # noqa: F401,E402
 
 # (vx, vy, wz, filename stem, human label)
-PHASES = [
-    (0.50, 0.00, 0.0, "vx050", "forward   vx=0.50"),
-    (0.25, 0.00, 0.0, "vx025", "forward   vx=0.25 (half speed)"),
-    (0.00, 0.00, 0.0, "stop", "stop      zero command"),
-    (0.00, 0.30, 0.0, "vy030", "strafe    vy=0.30"),
-    (0.35, 0.20, 0.0, "diag_vx035_vy020", "diagonal  vx=0.35 vy=0.20"),
-    (0.00, 0.00, 0.5, "yaw050_ood", "YAW       wz=0.50 (out of distribution)"),
+BASIC = [
+    (0.50, 0.00, 0.00, "vx050", "forward   vx=0.50"),
+    (0.25, 0.00, 0.00, "vx025", "forward   vx=0.25 (half speed)"),
+    (0.00, 0.00, 0.00, "stop", "stop      zero command"),
+    (0.00, 0.30, 0.00, "vy030", "strafe    vy=0.30"),
+    (0.35, 0.20, 0.00, "diag_vx035_vy020", "diagonal  vx=0.35 vy=0.20"),
+    (0.00, 0.00, 0.50, "yaw050_ood", "YAW       wz=0.50 (out of distribution)"),
 ]
+
+# Turning phases are only meaningful once ranges.ang_vel_z is non-zero in the walk
+# cfg. With yaw pinned at (0,0) the policy was never rewarded for rotating and
+# simply ignores a yaw command (measured: ~0.02 rad/s against a commanded 0.50).
+FULL = [
+    (0.00, 0.00, 0.00, "01_stop", "stop        zero command"),
+    (0.25, 0.00, 0.00, "02_vx025", "forward     vx=0.25"),
+    (0.50, 0.00, 0.00, "03_vx050", "forward     vx=0.50 (max)"),
+    (0.00, 0.00, 0.00, "04_stop", "stop        zero command"),
+    (0.00, 0.15, 0.00, "05_vy015", "strafe      vy=0.15"),
+    (0.00, 0.30, 0.00, "06_vy030", "strafe      vy=0.30 (max)"),
+    (0.35, 0.20, 0.00, "07_diag", "diagonal    vx=0.35 vy=0.20"),
+    (0.00, 0.00, 0.10, "08_yaw010", "turn        wz=0.10"),
+    (0.00, 0.00, 0.20, "09_yaw020", "turn        wz=0.20 (max trained)"),
+    (0.30, 0.00, 0.20, "10_arc", "arc         vx=0.30 + wz=0.20"),
+    (0.50, 0.00, 0.20, "11_fast_arc", "fast arc    vx=0.50 + wz=0.20"),
+    (0.30, 0.15, 0.20, "12_all_axes", "all axes    vx=0.30 vy=0.15 wz=0.20"),
+    (0.00, 0.00, 0.00, "13_stop", "stop        zero command"),
+]
+
+PHASES = FULL if _args.sequence == "full" else BASIC
 
 env_cfg = parse_env_cfg(_args.task, device="cuda:0", num_envs=1)
 agent_cfg = load_cfg_from_registry(_args.task, "rsl_rl_cfg_entry_point")
@@ -105,6 +131,7 @@ print(f"[drive] loaded {_args.checkpoint}", flush=True)
 
 out_dir = Path(_args.out_dir)
 out_dir.mkdir(parents=True, exist_ok=True)
+all_frames = []
 
 term = env.unwrapped.command_manager.get_term("base_velocity")
 # Sanity check: without visualizer=["kit"] above this is None, tracking silently
@@ -148,7 +175,9 @@ with torch.inference_mode():
         ach = (float(d.root_lin_vel_b[0][0]), float(d.root_lin_vel_b[0][1]),
                float(d.root_ang_vel_b[0][2]))
         path = out_dir / f"{stem}.mp4"
-        if frames:
+        if _args.single:
+            all_frames.extend(frames)
+        elif frames:
             imageio.mimsave(path, frames, fps=_args.fps, macro_block_size=1)
         print(f"[drive]   achieved vx={ach[0]:+.3f} vy={ach[1]:+.3f} wz={ach[2]:+.3f}"
               f"  -> {path.name} ({len(frames)} frames)", flush=True)
@@ -161,6 +190,12 @@ for label, cvx, cvy, cwz, avx, avy, awz, fn in summary:
     print(f"[drive] {label:<34}{cvx:>8.2f}{avx:>8.3f}{cvy:>8.2f}{avy:>8.3f}"
           f"{cwz:>8.2f}{awz:>8.3f}", flush=True)
 
+if _args.single and all_frames:
+    single = out_dir / _args.single_name
+    imageio.mimsave(single, all_frames, fps=_args.fps, macro_block_size=1)
+    print(f"\n[drive] single video: {single}  ({len(all_frames)} frames, "
+          f"{len(all_frames)/_args.fps:.1f}s)", flush=True)
+
 env.close()
-print(f"\n[drive] videos -> {out_dir}", flush=True)
+print(f"\n[drive] output -> {out_dir}", flush=True)
 _app.close()

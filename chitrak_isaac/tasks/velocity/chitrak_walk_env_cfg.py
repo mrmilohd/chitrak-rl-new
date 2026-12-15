@@ -24,6 +24,8 @@ rescale is stated.
 
 from isaaclab.utils.configclass import configclass  # IsaacLab 3.0: moved out of isaaclab.utils
 
+from .mdp.commands import TurnInPlaceVelocityCommandCfg
+
 from .chitrak_flat_env_cfg import ChitrakFlatEnvCfg
 
 # Commands. Go2's stock range is +-1.0 m/s. The range below is instead
@@ -119,7 +121,16 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         # the angular term. Shrinking it and enlarging the linear term makes
         # forward motion unambiguously the dominant payoff.
         self.rewards.track_lin_vel_xy_exp.weight = 2.5
-        self.rewards.track_ang_vel_z_exp.weight = 0.25
+        # 2026-08-03: 0.25 -> 0.75 (back to Go2 stock), TOGETHER WITH commanding a
+        # non-zero yaw range below. The 0.25 above was correct ONLY while
+        # ranges.ang_vel_z was pinned to (0,0): with a zero command, exp(-err) is
+        # maximal for a robot that never rotates, so the term paid a statue 100% of
+        # its ceiling and 78% of all reward came from doing nothing. Once yaw is
+        # actually commanded the free lunch is gone -- the policy has to rotate to
+        # collect -- so the term can carry its original weight again.
+        # NOTE: if ranges.ang_vel_z is ever returned to (0,0), this MUST go back to
+        # 0.25 or the idling exploit returns.
+        self.rewards.track_ang_vel_z_exp.weight = 2.0
         # ---- ANTI-ROCKING: the only change from BASE (git tag walk-base) ----
         # BASE stands upright and ROCKS BACK AND FORTH. Rocking makes base velocity
         # oscillate through the commanded 0.15-0.25 m/s, and track_lin_vel_xy_exp is
@@ -225,7 +236,43 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         # lin_vel_y. A uniform +-0.5 range meant the average |command| was 0.25, at
         # which a frozen robot collected 37% of the angular term for free; that was
         # 78% of all reward it earned. Turning comes back once forward walking works.
-        self.commands.base_velocity.ranges.ang_vel_z = (0.0, 0.0)
+        # 2026-08-03: (0.0, 0.0) -> (0.0, 0.2) rad/s. Yaw was pinned at zero, so the
+        # policy was never rewarded for turning and could not: a commanded 0.5 rad/s
+        # produced ~0.02-0.15 measured (see run_results/). One-sided like the other
+        # axes, for the same reason -- a symmetric range halves the average |command|
+        # and lets an oscillating policy score without net rotation.
+        self.commands.base_velocity.ranges.ang_vel_z = (0.0, 0.2)
+
+        # ---- STATIONARY TURNING ----------------------------------------------
+        # Stock UniformVelocityCommand samples each axis independently, so a pure
+        # turn-in-place (vx~0 AND vy~0 AND wz>0) occurs in only ~1% of resamples:
+        # P(vx<0.05) * P(vy<0.03). The policy therefore learns arcs, not spinning
+        # on the spot -- measured 2026-08-03: arc (vx 0.30 + wz 0.20) achieved
+        # wz 0.259, but in-place wz 0.20 achieved only 0.097 and in-place wz 0.10
+        # went the WRONG WAY at -0.016.
+        #
+        # Swap in a command term that reserves a fixed share of envs for pure
+        # rotation. rel_standing_envs cannot do this -- it zeroes ALL THREE axes.
+        _old = self.commands.base_velocity
+        self.commands.base_velocity = TurnInPlaceVelocityCommandCfg(
+            asset_name=_old.asset_name,
+            resampling_time_range=_old.resampling_time_range,
+            debug_vis=_old.debug_vis,
+            heading_command=_old.heading_command,
+            heading_control_stiffness=_old.heading_control_stiffness,
+            rel_standing_envs=_old.rel_standing_envs,
+            rel_heading_envs=_old.rel_heading_envs,
+            ranges=_old.ranges,
+            # 5%: a deliberately light touch -- raises pure-rotation experience from
+            # ~1% (stock independent sampling) to 5%, while leaving 95% of experience
+            # on the forward task, which track_lin_vel_xy_exp (weight 2.5) still pays
+            # most for. Raise if in-place turning stays weak.
+            rel_turn_in_place_envs=0.05,
+            # Bounded away from zero on purpose: drawing from ranges.ang_vel_z
+            # (0.0, 0.2) would let a "turning" env sample wz~0, which is just a
+            # standing env and teaches nothing about rotation.
+            turn_in_place_ang_vel_z=(0.10, 0.20),
+        )
 
         # ================= ALL NOISE OFF (deliberate, temporary) =================
         # Observation corruption: this disables every Unoise term in the policy

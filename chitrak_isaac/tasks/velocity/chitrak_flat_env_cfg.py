@@ -1,6 +1,6 @@
 from isaaclab.envs import mdp as base_mdp
 from isaaclab.managers import CurriculumTermCfg as CurrTerm
-from isaaclab.utils import configclass
+from isaaclab.utils.configclass import configclass  # IsaacLab 3.0: moved out of isaaclab.utils
 
 from .chitrak_rough_env_cfg import ChitrakRoughEnvCfg
 from .mdp.curriculums import kc_scaled_weight

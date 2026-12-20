@@ -1,0 +1,92 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1797461976.578608 3541108 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1797461976.578664 3541108 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Parsing configuration from: chitrak_isaac.tasks.velocity.chitrak_walk_env_cfg:ChitrakWalkEnvCfg
+[INFO]: Parsing configuration from: chitrak_isaac.tasks.velocity.agents.rsl_rl_ppo_cfg:ChitrakWalkPPORunnerCfg
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 12345
+	Physics step-size     : 0.005
+	Rendering step-size   : 0.02
+	Environment step-size : 0.02
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Physics scene prim path: /physicsScene
+Loading user config located at: '/opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-16T22:59:36Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab_visualizers' or '/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab_visualizers/config'
+2026-12-16T22:59:36Z [393ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-16T22:59:36Z [433ms] [Warning] [omni.platforminfo.plugin] failed to open the default display.  Can't verify X Server version.
+2026-12-16T22:59:41Z [5,114ms] [Warning] [isaaclab_physx.physics.physx_manager] TGS solver with enable_external_forces_every_iteration=False may cause noisy velocities.
+2026-12-16T22:59:41Z [5,286ms] [Warning] [isaaclab.terrains.terrain_importer] Visual material specified for ground plane but no diffuse color found. Using default color: (0.0, 0.0, 0.0)
+2026-12-16T22:59:44Z [7,890ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+2026-12-16T22:59:44Z [8,013ms] [Error] [omni.physx.tensors.plugin] CUDA error: out of memory: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/CudaCommon.h: 96
+2026-12-16T22:59:44Z [8,013ms] [Error] [omni.physx.tensors.plugin] Unable to allocate memory of size 671088640 for mGpuContactPairsDev
+2026-12-16T22:59:44Z [8,086ms] [Error] [omni.physx.tensors.plugin] CUDA error: out of memory: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/CudaKernels.cu: 534
+2026-12-16T22:59:44Z [8,086ms] [Error] [omni.physx.tensors.plugin] Failed to fetch DOF velocity attribute
+[INFO]: Time taken for scene creation Last: 1.745062 s, Mean: 1.745062 s, Std: 0.000000 s, N: 1
+[INFO]: Scene manager:  <class InteractiveScene>
+	Number of environments: 128
+	Environment spacing   : 2.5
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : ['/World/ground']
+	Replicate physics     : True
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/Robot:
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                    Simulation Joint Information (Prim path: /World/envs/env_.*/Robot)                                                   |
++-------+--------------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+| Index | Name               | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction | Position Limits | Velocity Limits | Effort Limits |
++-------+--------------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+|   0   | bl_hip_roll_joint  |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.570, 1.570] |      8.000      |    1.0e+09    |
+|   1   | br_hip_roll_joint  |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.570, 1.570] |      8.000      |    1.0e+09    |
+|   2   | fl_hip_roll_joint  |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.570, 1.570] |      8.000      |    1.0e+09    |
+|   3   | fr_hip_roll_joint  |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.570, 1.570] |      8.000      |    1.0e+09    |
+|   4   | bl_hip_pitch_joint |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.140, 0.000] |      8.000      |    1.0e+09    |
+|   5   | br_hip_pitch_joint |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 3.140] |      8.000      |    1.0e+09    |
+|   6   | fl_hip_pitch_joint |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.140, 0.000] |      8.000      |    1.0e+09    |
+|   7   | fr_hip_pitch_joint |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 3.140] |      8.000      |    1.0e+09    |
+|   8   | bl_knee_joint      |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 3.140] |      8.000      |    1.0e+09    |
+|   9   | br_knee_joint      |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.140, 0.000] |      8.000      |    1.0e+09    |
+|   10  | fl_knee_joint      |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 3.140] |      8.000      |    1.0e+09    |
+|   11  | fr_knee_joint      |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.140, 0.000] |      8.000      |    1.0e+09    |
++-------+--------------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+[INFO]: Time taken for simulation start Last: 1.354147 s, Mean: 1.354147 s, Std: 0.000000 s, N: 1
+[INFO]: SimulationContext cleared
+2026-12-16T22:59:44Z [8,348ms] [Warning] [omni.usd] Unexpected reference count of 2 for UsdStage 'anon:0x12f2f2b0:World0.usd' while being closed in UsdContext (this may indicate it is still resident in memory).
+Traceback (most recent call last):
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/autoresearch/evaluate.py", line 73, in <module>
+    env = RslRlVecEnvWrapper(gym.make(TASK, cfg=env_cfg))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/gymnasium/envs/registration.py", line 734, in make
+    env = env_creator(**env_spec_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/envs/manager_based_rl_env.py", line 88, in __init__
+    super().__init__(cfg=cfg)
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/envs/manager_based_env.py", line 125, in __init__
+    self._init_sim()
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/envs/manager_based_env.py", line 219, in _init_sim
+    self.sim.reset()
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/sim/simulation_context.py", line 720, in reset
+    self.physics_manager.reset(soft)
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab_physx/isaaclab_physx/physics/physx_manager.py", line 326, in reset
+    cls.raise_callback_exception_if_any()
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab_physx/isaaclab_physx/physics/physx_manager.py", line 473, in raise_callback_exception_if_any
+    raise exc
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/physics/physics_manager.py", line 406, in safe_callback_invoke
+    fn(*args)
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/assets/asset_base.py", line 364, in _invoke
+    getattr(obj_ref, callback_name)(event)
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/assets/asset_base.py", line 404, in _initialize_callback
+    self._initialize_impl()
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab_physx/isaaclab_physx/assets/articulation/articulation.py", line 3805, in _initialize_impl
+    self._data = ArticulationData(self.root_view, self.device)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab_physx/isaaclab_physx/assets/articulation/articulation_data.py", line 97, in __init__
+    self._create_buffers()
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab_physx/isaaclab_physx/assets/articulation/articulation_data.py", line 1495, in _create_buffers
+    self._previous_joint_vel = wp.clone(self._root_view.get_dof_velocities(), device=self.device)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/isaacsim/extscache/omni.physics.tensors-110.1.13+110.1.2.lx64.r.cp312.u7f4/omni/physics/tensors/api.py", line 1693, in get_dof_velocities
+    raise Exception("Failed to get DOF velocities from backend")
+Exception: Failed to get DOF velocities from backend
+[INFO] Using Python: "/opt/watchdog/users/mrmilohd/venvs/isaacsim6/bin/python"

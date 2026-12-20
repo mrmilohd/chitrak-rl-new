@@ -1,5 +1,5 @@
 from isaaclab.managers import RewardTermCfg as RewTerm
-from isaaclab.utils import configclass
+from isaaclab.utils.configclass import configclass  # IsaacLab 3.0: moved out of isaaclab.utils
 
 from isaaclab_tasks.manager_based.locomotion.velocity.velocity_env_cfg import LocomotionVelocityRoughEnvCfg
 

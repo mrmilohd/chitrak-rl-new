@@ -1,22 +1,41 @@
-from isaaclab.utils import configclass
+from isaaclab.utils.configclass import configclass  # IsaacLab 3.0: moved out of isaaclab.utils
 
-from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, RslRlPpoAlgorithmCfg
+from isaaclab_rl.rsl_rl import (
+    RslRlMLPModelCfg,
+    RslRlOnPolicyRunnerCfg,
+    RslRlPpoAlgorithmCfg,
+    RslRlSymmetryCfg,
+)
+
+from ..mdp.symmetry import compute_symmetric_states
 
 
 # Direct port of isaaclab_tasks/.../config/go2/agents/rsl_rl_ppo_cfg.py.
+#
+# rsl-rl 5.0.1 (Isaac Lab 3.0) replaced the single `policy =
+# RslRlPpoActorCriticCfg(...)` with separate `actor` / `critic` RslRlMLPModelCfg
+# blocks, matching Go2's config in this Isaac Lab version. Field mapping:
+#   actor_hidden_dims / critic_hidden_dims -> actor.hidden_dims / critic.hidden_dims
+#   actor_obs_normalization / critic_...   -> actor.obs_normalization / critic....
+#   init_noise_std                         -> actor.distribution_cfg.init_std
+# `algorithm` (RslRlPpoAlgorithmCfg) is unchanged. All tuned VALUES below are
+# carried over exactly; only the field layout changed.
 @configclass
 class ChitrakRoughPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 24
     max_iterations = 1500
     save_interval = 50
     experiment_name = "chitrak_rough"
-    policy = RslRlPpoActorCriticCfg(
-        init_noise_std=1.0,
-        actor_obs_normalization=False,
-        critic_obs_normalization=False,
-        actor_hidden_dims=[512, 256, 128],
-        critic_hidden_dims=[512, 256, 128],
+    actor = RslRlMLPModelCfg(
+        hidden_dims=[512, 256, 128],
         activation="elu",
+        obs_normalization=False,
+        distribution_cfg=RslRlMLPModelCfg.GaussianDistributionCfg(init_std=1.0),
+    )
+    critic = RslRlMLPModelCfg(
+        hidden_dims=[512, 256, 128],
+        activation="elu",
+        obs_normalization=False,
     )
     algorithm = RslRlPpoAlgorithmCfg(
         value_loss_coef=1.0,
@@ -41,8 +60,8 @@ class ChitrakFlatPPORunnerCfg(ChitrakRoughPPORunnerCfg):
 
         self.max_iterations = 300
         self.experiment_name = "chitrak_flat"
-        self.policy.actor_hidden_dims = [128, 128, 128]
-        self.policy.critic_hidden_dims = [128, 128, 128]
+        self.actor.hidden_dims = [128, 128, 128]
+        self.critic.hidden_dims = [128, 128, 128]
         self.logger = "wandb"
         self.wandb_project = "chitrak-locomotion"
 
@@ -73,7 +92,7 @@ class ChitrakStandPPORunnerCfg(ChitrakFlatPPORunnerCfg):
         # shaking hard -- which is why action_rate_l2 (-1.28) was the single
         # largest cost in the whole reward sum in run16. Shrinking the noise lets
         # the policy actually settle onto the zero-action/PID solution.
-        self.policy.init_noise_std = 0.25
+        self.actor.distribution_cfg.init_std = 0.25
         self.algorithm.entropy_coef = 0.002
 
 
@@ -205,5 +224,16 @@ class ChitrakWalkPPORunnerCfg(ChitrakStandPPORunnerCfg):
         # +-0.5 m/s, track std 0.25, Kd 0.2, feet_air_time threshold 0.15. Since
         # then the command range, kernel widths, damping and spawn pose have all
         # changed, so it is a genuinely new test.
-        self.policy.init_noise_std = 1.0
-        self.algorithm.entropy_coef = 0.01
+        self.actor.distribution_cfg.init_std = 1.0
+        # 0.005 (from 1655): breaks the action_std=0.27 floor -> sharper tracking and lower chatter.
+        self.algorithm.entropy_coef = 0.005
+
+        # Exact L/R mirror symmetry augmentation + mirror loss (v2-Exp 2).
+        # Doubles sample efficiency across +-0.5 omnidirectional box and enforces
+        # L/R duty & joint mirror-equivariance; lighter coeff=0.5 avoids slowing yaw.
+        self.algorithm.symmetry_cfg = RslRlSymmetryCfg(
+            use_data_augmentation=True,
+            use_mirror_loss=True,
+            mirror_loss_coeff=0.5,
+            data_augmentation_func=compute_symmetric_states,
+        )

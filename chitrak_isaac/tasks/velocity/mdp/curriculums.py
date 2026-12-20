@@ -44,3 +44,59 @@ def kc_scaled_weight(
     iteration = env.common_step_counter // num_steps_per_env
     kc = min(1.0, 0.1 + increment * iteration)
     return base_weight * kc
+
+
+def anneal_reward_param(
+    env: ManagerBasedRLEnv,
+    env_ids: Sequence[int],
+    term_name: str,
+    param_name: str,
+    start_val: float,
+    end_val: float,
+    start_iter: int = 300,
+    end_iter: int = 550,
+    num_steps_per_env: int = 24,
+) -> float:
+    """Linearly anneal a reward term parameter (or 'weight') after early walking is established."""
+    iteration = env.common_step_counter // num_steps_per_env
+    if iteration <= start_iter:
+        val = start_val
+    elif iteration >= end_iter:
+        val = end_val
+    else:
+        frac = (iteration - start_iter) / float(end_iter - start_iter)
+        val = start_val + frac * (end_val - start_val)
+
+    term_cfg = env.reward_manager.get_term_cfg(term_name)
+    if param_name == "weight":
+        term_cfg.weight = val
+    else:
+        term_cfg.params[param_name] = val
+    env.reward_manager.set_term_cfg(term_name, term_cfg)
+    return val
+
+
+def anneal_command_attr(
+    env: ManagerBasedRLEnv,
+    env_ids: Sequence[int],
+    command_name: str,
+    attr_name: str,
+    start_val: float,
+    end_val: float,
+    start_iter: int = 300,
+    end_iter: int = 550,
+    num_steps_per_env: int = 24,
+) -> float:
+    """Linearly anneal an attribute on a command term's cfg after early walking is established."""
+    iteration = env.common_step_counter // num_steps_per_env
+    if iteration <= start_iter:
+        val = start_val
+    elif iteration >= end_iter:
+        val = end_val
+    else:
+        frac = (iteration - start_iter) / float(end_iter - start_iter)
+        val = start_val + frac * (end_val - start_val)
+
+    term = env.command_manager.get_term(command_name)
+    setattr(term.cfg, attr_name, val)
+    return val

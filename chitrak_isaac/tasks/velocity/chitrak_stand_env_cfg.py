@@ -39,7 +39,7 @@ flat_orientation drive it up to the 0.17 m standing height, upright.
 
 from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
-from isaaclab.utils import configclass
+from isaaclab.utils.configclass import configclass  # IsaacLab 3.0: moved out of isaaclab.utils
 
 from isaaclab_tasks.manager_based.locomotion.velocity import mdp
 

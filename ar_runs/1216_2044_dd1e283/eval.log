@@ -1,0 +1,331 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1797435375.974081 1889557 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1797435375.974133 1889557 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+Loading user config located at: '/opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-16T15:36:15Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab_visualizers' or '/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab_visualizers/config'
+2026-12-16T15:36:16Z [338ms] [Error] [omni.core.ITypeFactory] Circular dependency detected! Interface: omni::platforminfo::ICpuInfo requested. But plugin with an interface: /opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/isaacsim/kit/kernel/plugins/libomni.platforminfo.plugin.so is already in resolving state.
+2026-12-16T15:36:16Z [338ms] [Error] [carb] [Plugin: gpu.foundation.plugin] Dependency: [omni::platforminfo::ICpuInfo v1.0] failed to be resolved.
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Parsing configuration from: chitrak_isaac.tasks.velocity.chitrak_walk_env_cfg:ChitrakWalkEnvCfg
+[INFO]: Parsing configuration from: chitrak_isaac.tasks.velocity.agents.rsl_rl_ppo_cfg:ChitrakWalkPPORunnerCfg
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 12345
+	Physics step-size     : 0.005
+	Rendering step-size   : 0.02
+	Environment step-size : 0.02
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Time taken for scene creation Last: 12.979871 s, Mean: 12.979871 s, Std: 0.000000 s, N: 1
+[INFO]: Scene manager:  <class InteractiveScene>
+	Number of environments: 128
+	Environment spacing   : 2.5
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : ['/World/ground']
+	Replicate physics     : True
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/Robot:
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                    Simulation Joint Information (Prim path: /World/envs/env_.*/Robot)                                                   |
++-------+--------------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+| Index | Name               | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction | Position Limits | Velocity Limits | Effort Limits |
++-------+--------------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+|   0   | bl_hip_roll_joint  |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.570, 1.570] |      8.000      |    1.0e+09    |
+|   1   | br_hip_roll_joint  |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.570, 1.570] |      8.000      |    1.0e+09    |
+|   2   | fl_hip_roll_joint  |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.570, 1.570] |      8.000      |    1.0e+09    |
+|   3   | fr_hip_roll_joint  |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-1.570, 1.570] |      8.000      |    1.0e+09    |
+|   4   | bl_hip_pitch_joint |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.140, 0.000] |      8.000      |    1.0e+09    |
+|   5   | br_hip_pitch_joint |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 3.140] |      8.000      |    1.0e+09    |
+|   6   | fl_hip_pitch_joint |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.140, 0.000] |      8.000      |    1.0e+09    |
+|   7   | fr_hip_pitch_joint |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 3.140] |      8.000      |    1.0e+09    |
+|   8   | bl_knee_joint      |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 3.140] |      8.000      |    1.0e+09    |
+|   9   | br_knee_joint      |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.140, 0.000] |      8.000      |    1.0e+09    |
+|   10  | fl_knee_joint      |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |  [0.000, 3.140] |      8.000      |    1.0e+09    |
+|   11  | fr_knee_joint      |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.140, 0.000] |      8.000      |    1.0e+09    |
++-------+--------------------+-----------+---------+----------+-----------------+------------------+------------------+-----------------+-----------------+---------------+
+[INFO]: Time taken for simulation start Last: 1.256356 s, Mean: 1.256356 s, Std: 0.000000 s, N: 1
+[INFO] Command Manager:  <CommandManager> contains 1 active terms.
++----------------------------------------------------+
+|                Active Command Terms                |
++-------+---------------+----------------------------+
+| Index | Name          |            Type            |
++-------+---------------+----------------------------+
+|   0   | base_velocity | TurnInPlaceVelocityCommand |
++-------+---------------+----------------------------+
+
+[INFO] Event Manager:  <EventManager> contains 1 active terms.
++--------------------------------------+
+| Active Event Terms in Mode: 'reset'  |
++---------+----------------------------+
+|  Index  | Name                       |
++---------+----------------------------+
+|    0    | reset_base                 |
+|    1    | reset_robot_joints         |
+|    2    | randomize_gait_phase       |
++---------+----------------------------+
+
+[INFO] Recorder Manager:  <RecorderManager> contains 0 active terms.
++---------------------+
+| Active Recorder Terms |
++-----------+---------+
+|   Index   | Name    |
++-----------+---------+
++-----------+---------+
+
+[INFO]: Resolved joint names for the action term JointPositionAction: ['bl_hip_roll_joint', 'br_hip_roll_joint', 'fl_hip_roll_joint', 'fr_hip_roll_joint', 'bl_hip_pitch_joint', 'br_hip_pitch_joint', 'fl_hip_pitch_joint', 'fr_hip_pitch_joint', 'bl_knee_joint', 'br_knee_joint', 'fl_knee_joint', 'fr_knee_joint'] [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]
+/opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/rsl_rl/utils/utils.py:220: UserWarning: The observation configuration dictionary 'obs_groups' is empty and thus likely not configured. Consider configuring the 'obs_groups' dictionary explicitly
+  warnings.warn(
+/opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/rsl_rl/utils/utils.py:251: UserWarning: The observation configuration dictionary 'obs_groups' does not contain the 'actor' key. As an observation group with the name 'policy' was found, this is assumed to be the appropriate observation. Consider adding the 'actor' key to the 'obs_groups' dictionary for clarity. This behavior will be removed in a future version.
+  warnings.warn(
+/opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/rsl_rl/utils/utils.py:251: UserWarning: The observation configuration dictionary 'obs_groups' does not contain the 'critic' key. As an observation group with the name 'policy' was found, this is assumed to be the appropriate observation. Consider adding the 'critic' key to the 'obs_groups' dictionary for clarity. This behavior will be removed in a future version.
+  warnings.warn(
+/opt/watchdog/users/mrmilohd/chitrak_ws/autoresearch/evaluate.py:80: DeprecationWarning: The `find_bodies` method will be deprecated in a future release. Please use `find_sensors` instead.
+  foot_ids, foot_names = cs.find_bodies(".*_calf_link")
+[INFO] Action Manager:  <ActionManager> contains 1 active terms.
++------------------------------------+
+|  Active Action Terms (shape: 12)   |
++--------+-------------+-------------+
+| Index  | Name        |   Dimension |
++--------+-------------+-------------+
+|   0    | joint_pos   |          12 |
++--------+-------------+-------------+
+
+[INFO] Observation Manager: <ObservationManager> contains 1 groups.
++---------------------------------------------------------+
+| Active Observation Terms in Group: 'policy' (shape: (50,)) |
++-----------+---------------------------------+-----------+
+|   Index   | Name                            |   Shape   |
++-----------+---------------------------------+-----------+
+|     0     | base_lin_vel                    |    (3,)   |
+|     1     | base_ang_vel                    |    (3,)   |
+|     2     | projected_gravity               |    (3,)   |
+|     3     | velocity_commands               |    (3,)   |
+|     4     | joint_pos                       |   (12,)   |
+|     5     | joint_vel                       |   (12,)   |
+|     6     | actions                         |   (12,)   |
+|     7     | gait_clock                      |    (2,)   |
++-----------+---------------------------------+-----------+
+
+[INFO] Termination Manager:  <TerminationManager> contains 2 active terms.
++---------------------------------+
+|     Active Termination Terms    |
++-------+--------------+----------+
+| Index | Name         | Time Out |
++-------+--------------+----------+
+|   0   | time_out     |   True   |
+|   1   | base_contact |  False   |
++-------+--------------+----------+
+
+[INFO] Reward Manager:  <RewardManager> contains 14 active terms.
++-------------------------------------------------+
+|               Active Reward Terms               |
++-------+-----------------------------+-----------+
+| Index | Name                        |    Weight |
++-------+-----------------------------+-----------+
+|   0   | track_lin_vel_xy_exp        |       2.5 |
+|   1   | track_ang_vel_z_exp         |       2.0 |
+|   2   | lin_vel_z_l2                |      -2.0 |
+|   3   | ang_vel_xy_l2               |     -0.05 |
+|   4   | dof_torques_l2              |   -0.0002 |
+|   5   | dof_acc_l2                  | -6.25e-07 |
+|   6   | action_rate_l2              |     -0.03 |
+|   7   | flat_orientation_l2         |      -2.5 |
+|   8   | dof_pos_limits              |    -1e-05 |
+|   9   | trot_contact_schedule       |       1.0 |
+|   10  | stand_still_joint_deviation |     -0.75 |
+|   11  | stand_still_vel_l1          |      -2.0 |
+|   12  | stand_still_quiet_exp       |     1e-05 |
+|   13  | foot_tip_slide              |    -1e-05 |
++-------+-----------------------------+-----------+
+
+[INFO] Curriculum Manager:  <CurriculumManager> contains 9 active terms.
++----------------------------------+
+|     Active Curriculum Terms      |
++-------+--------------------------+
+| Index | Name                     |
++-------+--------------------------+
+|   0   | dof_pos_limits_anneal    |
+|   1   | foot_tip_slide_anneal    |
+|   2   | stand_still_quiet_anneal |
+|   3   | stand_still_jdev_anneal  |
+|   4   | stand_still_vel_anneal   |
+|   5   | action_rate_anneal       |
+|   6   | track_lin_std_anneal     |
+|   7   | track_ang_w_anneal       |
+|   8   | rel_standing_anneal      |
++-------+--------------------------+
+
+[INFO]: Completed setting up the environment...
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): Identity()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=50, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=12, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): Identity()
+  (mlp): MLP(
+    (0): Linear(in_features=50, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+[eval] feet ['bl_calf_link', 'br_calf_link', 'fl_calf_link', 'fr_calf_link'] hip_roll ['bl_hip_roll_joint', 'br_hip_roll_joint', 'fl_hip_roll_joint', 'fr_hip_roll_joint']
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.010 err_wz=0.024 duty=1.00 td/s=0.07 alive=1.000 dutyL-R=+0.002 hiprollL-R=-0.044
+[eval] lin           cmd=(0.25,0.00,0.00) err_xy=0.017 err_wz=0.035 duty=0.60 td/s=2.45 alive=1.000 dutyL-R=+0.030 hiprollL-R=-0.002
+[eval] lin           cmd=(0.50,0.00,0.00) err_xy=0.027 err_wz=0.061 duty=0.58 td/s=2.45 alive=1.000 dutyL-R=-0.015 hiprollL-R=-0.002
+[eval] lin           cmd=(-0.25,0.00,0.00) err_xy=0.024 err_wz=0.034 duty=0.62 td/s=2.51 alive=1.000 dutyL-R=-0.009 hiprollL-R=-0.011
+[eval] lin           cmd=(-0.50,0.00,0.00) err_xy=0.029 err_wz=0.064 duty=0.66 td/s=2.48 alive=1.000 dutyL-R=-0.012 hiprollL-R=-0.006
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.011 err_wz=0.054 duty=1.00 td/s=0.02 alive=1.000 dutyL-R=-0.001 hiprollL-R=-0.058
+[eval] lin           cmd=(0.00,0.25,0.00) err_xy=0.021 err_wz=0.047 duty=0.66 td/s=2.53 alive=1.000 dutyL-R=-0.102 hiprollL-R=-0.060
+[eval] lin           cmd=(0.00,0.50,0.00) err_xy=0.030 err_wz=0.081 duty=0.69 td/s=1.87 alive=1.000 dutyL-R=-0.208 hiprollL-R=-0.100
+[eval] lin           cmd=(0.00,-0.25,0.00) err_xy=0.019 err_wz=0.055 duty=0.65 td/s=2.57 alive=1.000 dutyL-R=+0.102 hiprollL-R=+0.062
+[eval] lin           cmd=(0.00,-0.50,0.00) err_xy=0.027 err_wz=0.096 duty=0.67 td/s=2.28 alive=1.000 dutyL-R=+0.186 hiprollL-R=+0.095
+[eval] lin           cmd=(0.35,0.35,0.00) err_xy=0.022 err_wz=0.064 duty=0.66 td/s=2.49 alive=1.000 dutyL-R=-0.165 hiprollL-R=-0.063
+[eval] lin           cmd=(0.35,-0.35,0.00) err_xy=0.024 err_wz=0.061 duty=0.67 td/s=2.43 alive=1.000 dutyL-R=+0.174 hiprollL-R=+0.057
+[eval] turn_inplace  cmd=(0.00,0.00,0.10) err_xy=0.015 err_wz=0.035 duty=0.62 td/s=2.42 alive=1.000 dutyL-R=-0.010 hiprollL-R=-0.011
+[eval] turn_inplace  cmd=(0.00,0.00,-0.10) err_xy=0.015 err_wz=0.034 duty=0.62 td/s=2.42 alive=1.000 dutyL-R=+0.023 hiprollL-R=-0.006
+[eval] turn_inplace  cmd=(0.00,0.00,0.25) err_xy=0.016 err_wz=0.042 duty=0.62 td/s=2.41 alive=1.000 dutyL-R=-0.024 hiprollL-R=-0.009
+[eval] turn_inplace  cmd=(0.00,0.00,-0.25) err_xy=0.015 err_wz=0.041 duty=0.62 td/s=2.46 alive=1.000 dutyL-R=+0.040 hiprollL-R=-0.004
+[eval] turn_inplace  cmd=(0.00,0.00,0.50) err_xy=0.013 err_wz=0.049 duty=0.62 td/s=2.43 alive=1.000 dutyL-R=-0.049 hiprollL-R=-0.010
+[eval] turn_inplace  cmd=(0.00,0.00,-0.50) err_xy=0.016 err_wz=0.059 duty=0.63 td/s=2.43 alive=1.000 dutyL-R=+0.047 hiprollL-R=-0.005
+[eval] arc           cmd=(0.30,0.00,0.30) err_xy=0.022 err_wz=0.054 duty=0.62 td/s=2.61 alive=1.000 dutyL-R=+0.054 hiprollL-R=-0.007
+[eval] arc           cmd=(0.30,0.00,-0.30) err_xy=0.021 err_wz=0.051 duty=0.61 td/s=2.48 alive=1.000 dutyL-R=-0.016 hiprollL-R=+0.002
+[eval] arc           cmd=(0.50,0.00,0.50) err_xy=0.028 err_wz=0.080 duty=0.59 td/s=2.62 alive=1.000 dutyL-R=+0.020 hiprollL-R=-0.018
+[eval] arc           cmd=(0.50,0.00,-0.50) err_xy=0.038 err_wz=0.090 duty=0.60 td/s=2.48 alive=1.000 dutyL-R=-0.019 hiprollL-R=+0.018
+[eval] arc           cmd=(-0.30,0.00,0.30) err_xy=0.034 err_wz=0.059 duty=0.65 td/s=2.40 alive=1.000 dutyL-R=-0.007 hiprollL-R=-0.009
+[eval] arc           cmd=(-0.30,0.00,-0.30) err_xy=0.031 err_wz=0.052 duty=0.65 td/s=2.44 alive=1.000 dutyL-R=-0.020 hiprollL-R=-0.000
+[eval] arc           cmd=(0.30,0.20,0.30) err_xy=0.022 err_wz=0.057 duty=0.62 td/s=2.95 alive=1.000 dutyL-R=-0.063 hiprollL-R=-0.063
+[eval] arc           cmd=(0.30,-0.20,-0.30) err_xy=0.018 err_wz=0.061 duty=0.62 td/s=3.01 alive=1.000 dutyL-R=+0.024 hiprollL-R=+0.060
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.012 err_wz=0.055 duty=1.00 td/s=0.03 alive=1.000 dutyL-R=+0.001 hiprollL-R=-0.032
+[eval] ASYMMETRY {"mirror_err_xy_gap": -0.0001, "mirror_err_wz_gap": 0.0031, "mirror_alive": 1.0, "abs_duty_LminusR": 0.059, "abs_duty_FminusB": 0.0982, "abs_hip_roll_LminusR": 0.0284, "abs_pitch_bias": 0.0296, "abs_roll_bias": 0.0262, "turn_pitch_bias": -0.0221, "straight_uncommanded_yaw": 0.0597}
+[eval] SCORE 65.312 {"lin": 0.779, "yaw": 0.6418, "still": 0.3464, "gait": 0.9914, "sym": 0.3805, "straight": 0.3224, "alive": 1.0}
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.001 err_wz=0.015 duty=1.00 td/s=0.00 alive=1.000 dutyL-R=-0.007 hiprollL-R=+0.016
+[eval] lin           cmd=(0.25,0.00,0.00) err_xy=0.036 err_wz=0.370 duty=0.76 td/s=3.19 alive=1.000 dutyL-R=-0.008 hiprollL-R=-0.007
+[eval] lin           cmd=(0.50,0.00,0.00) err_xy=0.041 err_wz=0.518 duty=0.70 td/s=4.07 alive=1.000 dutyL-R=-0.012 hiprollL-R=+0.001
+[eval] lin           cmd=(-0.25,0.00,0.00) err_xy=0.047 err_wz=0.259 duty=0.78 td/s=1.36 alive=1.000 dutyL-R=+0.000 hiprollL-R=-0.009
+[eval] lin           cmd=(-0.50,0.00,0.00) err_xy=0.085 err_wz=0.586 duty=0.72 td/s=2.34 alive=1.000 dutyL-R=+0.009 hiprollL-R=-0.007
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.010 err_wz=0.037 duty=0.94 td/s=0.06 alive=1.000 dutyL-R=-0.112 hiprollL-R=-0.034
+[eval] lin           cmd=(0.00,0.25,0.00) err_xy=0.038 err_wz=0.482 duty=0.78 td/s=1.30 alive=1.000 dutyL-R=+0.058 hiprollL-R=-0.076
+[eval] lin           cmd=(0.00,0.50,0.00) err_xy=0.057 err_wz=0.781 duty=0.73 td/s=1.81 alive=1.000 dutyL-R=-0.050 hiprollL-R=-0.207
+[eval] lin           cmd=(0.00,-0.25,0.00) err_xy=0.038 err_wz=0.431 duty=0.78 td/s=1.35 alive=1.000 dutyL-R=-0.070 hiprollL-R=+0.077
+[eval] lin           cmd=(0.00,-0.50,0.00) err_xy=0.054 err_wz=0.740 duty=0.73 td/s=1.81 alive=1.000 dutyL-R=+0.052 hiprollL-R=+0.205
+[eval] lin           cmd=(0.35,0.35,0.00) err_xy=0.052 err_wz=0.446 duty=0.77 td/s=2.37 alive=0.961 dutyL-R=+0.057 hiprollL-R=-0.018
+[eval] lin           cmd=(0.35,-0.35,0.00) err_xy=0.036 err_wz=0.479 duty=0.76 td/s=2.86 alive=1.000 dutyL-R=-0.022 hiprollL-R=+0.003
+[eval] turn_inplace  cmd=(0.00,0.00,0.10) err_xy=0.029 err_wz=0.116 duty=0.77 td/s=1.67 alive=1.000 dutyL-R=-0.076 hiprollL-R=-0.020
+[eval] turn_inplace  cmd=(0.00,0.00,-0.10) err_xy=0.026 err_wz=0.103 duty=0.76 td/s=1.77 alive=1.000 dutyL-R=-0.096 hiprollL-R=-0.032
+[eval] turn_inplace  cmd=(0.00,0.00,0.25) err_xy=0.026 err_wz=0.215 duty=0.78 td/s=1.81 alive=1.000 dutyL-R=-0.107 hiprollL-R=-0.021
+[eval] turn_inplace  cmd=(0.00,0.00,-0.25) err_xy=0.024 err_wz=0.209 duty=0.76 td/s=1.78 alive=1.000 dutyL-R=-0.086 hiprollL-R=-0.034
+[eval] turn_inplace  cmd=(0.00,0.00,0.50) err_xy=0.027 err_wz=0.352 duty=0.79 td/s=1.82 alive=1.000 dutyL-R=-0.141 hiprollL-R=-0.033
+[eval] turn_inplace  cmd=(0.00,0.00,-0.50) err_xy=0.025 err_wz=0.414 duty=0.77 td/s=1.52 alive=1.000 dutyL-R=-0.062 hiprollL-R=-0.040
+[eval] arc           cmd=(0.30,0.00,0.30) err_xy=0.036 err_wz=0.505 duty=0.75 td/s=3.46 alive=1.000 dutyL-R=-0.006 hiprollL-R=+0.003
+[eval] arc           cmd=(0.30,0.00,-0.30) err_xy=0.033 err_wz=0.511 duty=0.75 td/s=3.56 alive=1.000 dutyL-R=+0.008 hiprollL-R=-0.010
+[eval] arc           cmd=(0.50,0.00,0.50) err_xy=0.048 err_wz=0.608 duty=0.69 td/s=4.05 alive=1.000 dutyL-R=-0.014 hiprollL-R=+0.012
+[eval] arc           cmd=(0.50,0.00,-0.50) err_xy=0.044 err_wz=0.608 duty=0.70 td/s=4.01 alive=1.000 dutyL-R=-0.012 hiprollL-R=-0.011
+[eval] arc           cmd=(-0.30,0.00,0.30) err_xy=0.052 err_wz=0.395 duty=0.76 td/s=1.68 alive=1.000 dutyL-R=+0.029 hiprollL-R=+0.009
+[eval] arc           cmd=(-0.30,0.00,-0.30) err_xy=0.051 err_wz=0.369 duty=0.77 td/s=1.66 alive=1.000 dutyL-R=-0.036 hiprollL-R=-0.024
+[eval] arc           cmd=(0.30,0.20,0.30) err_xy=0.042 err_wz=0.333 duty=0.77 td/s=2.36 alive=1.000 dutyL-R=+0.068 hiprollL-R=+0.069
+[eval] arc           cmd=(0.30,-0.20,-0.30) err_xy=0.052 err_wz=0.294 duty=0.77 td/s=2.51 alive=1.000 dutyL-R=-0.058 hiprollL-R=-0.080
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.012 err_wz=0.034 duty=0.92 td/s=0.31 alive=1.000 dutyL-R=+0.034 hiprollL-R=+0.024
+[eval] ASYMMETRY {"mirror_err_xy_gap": -0.0024, "mirror_err_wz_gap": -0.0076, "mirror_alive": 1.0, "abs_duty_LminusR": 0.0474, "abs_duty_FminusB": 0.3195, "abs_hip_roll_LminusR": 0.042, "abs_pitch_bias": 0.1045, "abs_roll_bias": 0.0281, "turn_pitch_bias": -0.0551, "straight_uncommanded_yaw": 0.5093}
+[eval] SCORE 40.638 {"lin": 0.6309, "yaw": 0.0768, "still": 0.5064, "gait": 0.7859, "sym": 0.3444, "straight": 0.0007, "alive": 0.9986}
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.022 err_wz=0.041 duty=0.94 td/s=0.36 alive=1.000 dutyL-R=+0.055 hiprollL-R=-0.020
+[eval] lin           cmd=(0.25,0.00,0.00) err_xy=0.024 err_wz=0.099 duty=0.65 td/s=2.44 alive=1.000 dutyL-R=-0.024 hiprollL-R=+0.000
+[eval] lin           cmd=(0.50,0.00,0.00) err_xy=0.027 err_wz=0.178 duty=0.62 td/s=2.46 alive=1.000 dutyL-R=-0.015 hiprollL-R=+0.001
+[eval] lin           cmd=(-0.25,0.00,0.00) err_xy=0.034 err_wz=0.087 duty=0.77 td/s=1.32 alive=1.000 dutyL-R=+0.005 hiprollL-R=-0.004
+[eval] lin           cmd=(-0.50,0.00,0.00) err_xy=0.044 err_wz=0.146 duty=0.80 td/s=1.29 alive=1.000 dutyL-R=-0.002 hiprollL-R=-0.005
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.014 err_wz=0.046 duty=0.95 td/s=0.17 alive=1.000 dutyL-R=+0.084 hiprollL-R=-0.024
+[eval] lin           cmd=(0.00,0.25,0.00) err_xy=0.032 err_wz=0.140 duty=0.71 td/s=2.05 alive=1.000 dutyL-R=-0.071 hiprollL-R=+0.001
+[eval] lin           cmd=(0.00,0.50,0.00) err_xy=0.038 err_wz=0.201 duty=0.68 td/s=2.41 alive=1.000 dutyL-R=-0.138 hiprollL-R=-0.140
+[eval] lin           cmd=(0.00,-0.25,0.00) err_xy=0.030 err_wz=0.148 duty=0.70 td/s=2.16 alive=1.000 dutyL-R=+0.078 hiprollL-R=+0.001
+[eval] lin           cmd=(0.00,-0.50,0.00) err_xy=0.027 err_wz=0.208 duty=0.66 td/s=2.60 alive=1.000 dutyL-R=+0.163 hiprollL-R=+0.148
+[eval] lin           cmd=(0.35,0.35,0.00) err_xy=0.031 err_wz=0.141 duty=0.68 td/s=2.91 alive=1.000 dutyL-R=-0.142 hiprollL-R=-0.037
+[eval] lin           cmd=(0.35,-0.35,0.00) err_xy=0.033 err_wz=0.174 duty=0.68 td/s=2.84 alive=1.000 dutyL-R=+0.161 hiprollL-R=+0.037
+[eval] turn_inplace  cmd=(0.00,0.00,0.10) err_xy=0.018 err_wz=0.055 duty=0.70 td/s=2.42 alive=1.000 dutyL-R=-0.015 hiprollL-R=-0.002
+[eval] turn_inplace  cmd=(0.00,0.00,-0.10) err_xy=0.019 err_wz=0.052 duty=0.70 td/s=2.44 alive=1.000 dutyL-R=-0.029 hiprollL-R=-0.004
+[eval] turn_inplace  cmd=(0.00,0.00,0.25) err_xy=0.018 err_wz=0.057 duty=0.70 td/s=2.46 alive=1.000 dutyL-R=+0.009 hiprollL-R=+0.001
+[eval] turn_inplace  cmd=(0.00,0.00,-0.25) err_xy=0.019 err_wz=0.057 duty=0.70 td/s=2.47 alive=1.000 dutyL-R=-0.043 hiprollL-R=-0.007
+[eval] turn_inplace  cmd=(0.00,0.00,0.50) err_xy=0.019 err_wz=0.070 duty=0.70 td/s=2.46 alive=1.000 dutyL-R=+0.032 hiprollL-R=+0.005
+[eval] turn_inplace  cmd=(0.00,0.00,-0.50) err_xy=0.020 err_wz=0.064 duty=0.71 td/s=2.50 alive=1.000 dutyL-R=-0.052 hiprollL-R=-0.005
+[eval] arc           cmd=(0.30,0.00,0.30) err_xy=0.023 err_wz=0.125 duty=0.64 td/s=2.45 alive=1.000 dutyL-R=-0.031 hiprollL-R=-0.005
+[eval] arc           cmd=(0.30,0.00,-0.30) err_xy=0.023 err_wz=0.108 duty=0.64 td/s=2.46 alive=1.000 dutyL-R=-0.010 hiprollL-R=+0.005
+[eval] arc           cmd=(0.50,0.00,0.50) err_xy=0.026 err_wz=0.197 duty=0.61 td/s=2.60 alive=1.000 dutyL-R=-0.025 hiprollL-R=-0.005
+[eval] arc           cmd=(0.50,0.00,-0.50) err_xy=0.024 err_wz=0.206 duty=0.62 td/s=2.56 alive=1.000 dutyL-R=+0.017 hiprollL-R=+0.008
+[eval] arc           cmd=(-0.30,0.00,0.30) err_xy=0.035 err_wz=0.105 duty=0.76 td/s=1.66 alive=1.000 dutyL-R=+0.015 hiprollL-R=-0.008
+[eval] arc           cmd=(-0.30,0.00,-0.30) err_xy=0.038 err_wz=0.109 duty=0.77 td/s=1.26 alive=1.000 dutyL-R=-0.002 hiprollL-R=-0.006
+[eval] arc           cmd=(0.30,0.20,0.30) err_xy=0.027 err_wz=0.126 duty=0.68 td/s=2.89 alive=1.000 dutyL-R=-0.107 hiprollL-R=+0.006
+[eval] arc           cmd=(0.30,-0.20,-0.30) err_xy=0.025 err_wz=0.116 duty=0.68 td/s=2.85 alive=1.000 dutyL-R=+0.108 hiprollL-R=-0.007
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.027 err_wz=0.064 duty=0.98 td/s=0.14 alive=1.000 dutyL-R=+0.014 hiprollL-R=-0.081
+[eval] ASYMMETRY {"mirror_err_xy_gap": -0.0009, "mirror_err_wz_gap": 0.0026, "mirror_alive": 1.0, "abs_duty_LminusR": 0.0538, "abs_duty_FminusB": 0.248, "abs_hip_roll_LminusR": 0.0187, "abs_pitch_bias": 0.0645, "abs_roll_bias": 0.0227, "turn_pitch_bias": -0.0621, "straight_uncommanded_yaw": 0.1522}
+[eval] SCORE 58.528 {"lin": 0.7419, "yaw": 0.5406, "still": 0.2482, "gait": 0.9025, "sym": 0.452, "straight": 0.0633, "alive": 1.0}
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.005 err_wz=0.030 duty=1.00 td/s=0.05 alive=1.000 dutyL-R=-0.001 hiprollL-R=+0.097
+[eval] lin           cmd=(0.25,0.00,0.00) err_xy=0.024 err_wz=0.049 duty=0.62 td/s=2.37 alive=1.000 dutyL-R=+0.004 hiprollL-R=+0.000
+[eval] lin           cmd=(0.50,0.00,0.00) err_xy=0.046 err_wz=0.090 duty=0.61 td/s=2.34 alive=1.000 dutyL-R=-0.006 hiprollL-R=+0.007
+[eval] lin           cmd=(-0.25,0.00,0.00) err_xy=0.034 err_wz=0.057 duty=0.67 td/s=2.42 alive=1.000 dutyL-R=-0.028 hiprollL-R=-0.003
+[eval] lin           cmd=(-0.50,0.00,0.00) err_xy=0.064 err_wz=0.096 duty=0.72 td/s=2.45 alive=1.000 dutyL-R=+0.007 hiprollL-R=-0.008
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.013 err_wz=0.049 duty=1.00 td/s=0.02 alive=1.000 dutyL-R=+0.003 hiprollL-R=-0.081
+[eval] lin           cmd=(0.00,0.25,0.00) err_xy=0.031 err_wz=0.073 duty=0.70 td/s=2.30 alive=1.000 dutyL-R=-0.109 hiprollL-R=-0.029
+[eval] lin           cmd=(0.00,0.50,0.00) err_xy=0.036 err_wz=0.105 duty=0.68 td/s=2.28 alive=1.000 dutyL-R=-0.164 hiprollL-R=-0.081
+[eval] lin           cmd=(0.00,-0.25,0.00) err_xy=0.030 err_wz=0.077 duty=0.70 td/s=2.20 alive=1.000 dutyL-R=+0.129 hiprollL-R=+0.024
+[eval] lin           cmd=(0.00,-0.50,0.00) err_xy=0.047 err_wz=0.099 duty=0.69 td/s=2.28 alive=1.000 dutyL-R=+0.167 hiprollL-R=+0.079
+[eval] lin           cmd=(0.35,0.35,0.00) err_xy=0.047 err_wz=0.066 duty=0.69 td/s=2.43 alive=1.000 dutyL-R=-0.170 hiprollL-R=-0.035
+[eval] lin           cmd=(0.35,-0.35,0.00) err_xy=0.047 err_wz=0.077 duty=0.70 td/s=2.10 alive=1.000 dutyL-R=+0.193 hiprollL-R=+0.029
+[eval] turn_inplace  cmd=(0.00,0.00,0.10) err_xy=0.016 err_wz=0.040 duty=0.63 td/s=2.39 alive=1.000 dutyL-R=-0.023 hiprollL-R=-0.013
+[eval] turn_inplace  cmd=(0.00,0.00,-0.10) err_xy=0.016 err_wz=0.038 duty=0.62 td/s=2.44 alive=1.000 dutyL-R=+0.001 hiprollL-R=-0.006
+[eval] turn_inplace  cmd=(0.00,0.00,0.25) err_xy=0.018 err_wz=0.043 duty=0.62 td/s=2.44 alive=1.000 dutyL-R=-0.045 hiprollL-R=-0.013
+[eval] turn_inplace  cmd=(0.00,0.00,-0.25) err_xy=0.015 err_wz=0.050 duty=0.63 td/s=2.38 alive=1.000 dutyL-R=+0.041 hiprollL-R=+0.003
+[eval] turn_inplace  cmd=(0.00,0.00,0.50) err_xy=0.017 err_wz=0.054 duty=0.63 td/s=2.41 alive=1.000 dutyL-R=-0.058 hiprollL-R=-0.018
+[eval] turn_inplace  cmd=(0.00,0.00,-0.50) err_xy=0.015 err_wz=0.063 duty=0.63 td/s=2.41 alive=1.000 dutyL-R=+0.055 hiprollL-R=+0.006
+[eval] arc           cmd=(0.30,0.00,0.30) err_xy=0.024 err_wz=0.071 duty=0.61 td/s=2.40 alive=1.000 dutyL-R=-0.000 hiprollL-R=-0.011
+[eval] arc           cmd=(0.30,0.00,-0.30) err_xy=0.034 err_wz=0.071 duty=0.63 td/s=2.33 alive=1.000 dutyL-R=+0.003 hiprollL-R=+0.006
+[eval] arc           cmd=(0.50,0.00,0.50) err_xy=0.042 err_wz=0.134 duty=0.62 td/s=2.44 alive=1.000 dutyL-R=+0.023 hiprollL-R=-0.018
+[eval] arc           cmd=(0.50,0.00,-0.50) err_xy=0.024 err_wz=0.103 duty=0.61 td/s=2.54 alive=1.000 dutyL-R=-0.017 hiprollL-R=+0.015
+[eval] arc           cmd=(-0.30,0.00,0.30) err_xy=0.027 err_wz=0.078 duty=0.67 td/s=2.67 alive=1.000 dutyL-R=-0.011 hiprollL-R=-0.027
+[eval] arc           cmd=(-0.30,0.00,-0.30) err_xy=0.029 err_wz=0.074 duty=0.68 td/s=2.56 alive=1.000 dutyL-R=-0.003 hiprollL-R=+0.014
+[eval] arc           cmd=(0.30,0.20,0.30) err_xy=0.042 err_wz=0.087 duty=0.67 td/s=2.81 alive=1.000 dutyL-R=-0.135 hiprollL-R=-0.046
+[eval] arc           cmd=(0.30,-0.20,-0.30) err_xy=0.037 err_wz=0.087 duty=0.66 td/s=2.96 alive=1.000 dutyL-R=+0.123 hiprollL-R=+0.036
+[eval] stop          cmd=(0.00,0.00,0.00) err_xy=0.016 err_wz=0.059 duty=1.00 td/s=0.04 alive=1.000 dutyL-R=+0.002 hiprollL-R=-0.048
+[eval] ASYMMETRY {"mirror_err_xy_gap": -0.0006, "mirror_err_wz_gap": -0.0011, "mirror_alive": 1.0, "abs_duty_LminusR": 0.0631, "abs_duty_FminusB": 0.1415, "abs_hip_roll_LminusR": 0.022, "abs_pitch_bias": 0.0437, "abs_roll_bias": 0.0244, "turn_pitch_bias": -0.0313, "straight_uncommanded_yaw": 0.0787}
+[eval] SCORE 60.179 {"lin": 0.6945, "yaw": 0.5932, "still": 0.3356, "gait": 0.9632, "sym": 0.3984, "straight": 0.2205, "alive": 1.0}
+[INFO]: SimulationContext cleared
+2026-12-16T15:36:16Z [375ms] [Warning] [omni.platforminfo.plugin] failed to open the default display.  Can't verify X Server version.
+2026-12-16T15:36:16Z [378ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-16T15:36:20Z [4,856ms] [Warning] [isaaclab_physx.physics.physx_manager] TGS solver with enable_external_forces_every_iteration=False may cause noisy velocities.
+2026-12-16T15:36:20Z [4,998ms] [Warning] [isaaclab.terrains.terrain_importer] Visual material specified for ground plane but no diffuse color found. Using default color: (0.0, 0.0, 0.0)
+2026-12-16T15:36:30Z [15,000ms] [Warning] [omni.client.python] Detected a blocking function. This will cause hitches or hangs in the UI. Please switch to the async version:
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/autoresearch/evaluate.py", line 73, in <module>
+  File "/opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/gymnasium/envs/registration.py", line 734, in make
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/envs/manager_based_rl_env.py", line 88, in __init__
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/envs/manager_based_env.py", line 125, in __init__
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/envs/manager_based_env.py", line 176, in _init_sim
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/scene/interactive_scene.py", line 200, in __init__
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/scene/interactive_scene.py", line 914, in _add_entities_from_cfg
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/utils/string.py", line 221, in __call__
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/terrains/terrain_importer.py", line 110, in __init__
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/terrains/terrain_importer.py", line 224, in import_ground_plane
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/utils/string.py", line 221, in __call__
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/sim/spawners/from_files/from_files.py", line 208, in spawn_ground_plane
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/sim/utils/prims.py", line 157, in create_prim
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/sim/utils/prims.py", line 913, in add_usd_reference
+  File "/opt/watchdog/users/mrmilohd/chitrak_ws/IsaacLab3/source/isaaclab/isaaclab/utils/assets.py", line 81, in check_file_path
+  File "/opt/watchdog/users/mrmilohd/venvs/isaacsim6/lib/python3.12/site-packages/isaacsim/kit/extscore/omni.client.lib/omni/client/impl/__init__.py", line 144, in stat
+
+2026-12-16T15:36:34Z [18,804ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+2026-12-16T15:36:35Z [19,096ms] [Warning] [isaaclab.envs.mdp.commands.velocity_command] The velocity command has the 'ranges.heading' attribute set to '(-3.141592653589793, 3.141592653589793)' but the heading command is not active. Consider setting the flag for the heading command to True.
+[INFO] Using Python: "/opt/watchdog/users/mrmilohd/venvs/isaacsim6/bin/python"

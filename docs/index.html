@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chitrak quadruped robot</title>
+<meta name="description" content="Chitrak is a 1.3 kg, 12-joint walking robot from DSG and MARS at IIT Roorkee. Drive it in 3D and see how it learned to trot in simulation.">
+<meta property="og:title" content="Chitrak quadruped robot">
+<meta property="og:description" content="A 1.3 kg walking robot from IIT Roorkee that learned to trot in simulation.">
+<meta property="og:image" content="https://cerussite0.github.io/chitrak/assets/social.jpg">
+<meta name="theme-color" content="#119cf8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23119cf8'/><path d='M5 10h22v6H5zM7 16l-2 5 3 6M25 16l-2 5 3 6' fill='none' stroke='%230b1520' stroke-width='3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+
+<header class="hero" id="drive">
+  <canvas id="stage" aria-label="3D model of Chitrak walking. Drag sideways to look around it."></canvas>
+  <nav aria-label="Page">
+    <a class="org" href="https://dsgiitr.in/">DSG</a>
+    <a class="org" href="https://mars.iitr.ac.in/">MARS</a>
+    <span class="links">
+      <a href="#gait">Gait</a><a href="#research">Research</a><a href="#robot">Robot</a><a href="#next">What’s next</a>
+      <a href="https://github.com/mrmilohd/chitrak-rl-new">GitHub</a>
+    </span>
+  </nav>
+  <div class="intro">
+    <h1>Chitrak</h1>
+    <p>A 1.3 kg walking robot from IIT Roorkee. It has learned to trot in simulation. Real hardware is next.</p>
+  </div>
+  <div class="console">
+    <div id="pads" role="group" aria-label="Drive Chitrak"></div>
+    <dl id="readout" aria-live="polite">
+      <div><dt>Asked for</dt><dd id="r-ask">0.50 m/s</dd></div>
+      <div><dt>Speed error</dt><dd id="r-xy">0.029 m/s</dd></div>
+      <div><dt>Turn error</dt><dd id="r-wz">0.052 rad/s</dd></div>
+      <div><dt>Each foot on the ground</dt><dd id="r-duty">61%</dd></div>
+    </dl>
+    <p class="note">The numbers are the trained policy’s average errors in Isaac Lab. The model is the robot’s real CAD, moved by a scripted trot at the policy’s 2.5 Hz step rate. Drag to look around, or drive with W A S D and Q E.</p>
+  </div>
+</header>
+
+<main>
+<section class="band" id="gait">
+  <h2>It used to shuffle. Now it picks up its feet.</h2>
+  <div class="split">
+    <figure class="duty">
+      <figcaption>Share of time each foot spends on the ground</figcaption>
+      <div class="row"><span>August policy</span><div class="track"><i style="width:93%"></i></div><b>91–95%</b></div>
+      <div class="row now"><span>December policy, at 0.5 m/s</span><div class="track"><i style="width:61%"></i></div><b>61%</b></div>
+      <div class="row"><span>Textbook trot</span><div class="track"><i style="width:50%"></i></div><b>about 50%</b></div>
+    </figure>
+    <div class="prose">
+      <p>The first walking policy followed its speed commands well, so its reward looked nearly perfect. It was also dragging its feet. The reward couldn’t tell a shuffle from a trot.</p>
+      <p>The fix was a rhythm. The policy now gets a 2.5 Hz clock and is rewarded for lifting diagonal pairs of feet in time with it. That one change raised the score from 38.3 to 67.3 on the test used at the time, an easier one than today’s.</p>
+    </div>
+  </div>
+  <dl class="figures">
+    <div><dt>commands in the test: forward, back, sideways, diagonal, turning, arcs and stops</dt><dd>27</dd></div>
+    <div><dt>simulated robots tested on every command</dt><dd>128</dd></div>
+    <div><dt>falls across the whole test, on flat ground with no pushes</dt><dd>0</dd></div>
+  </dl>
+</section>
+
+<section class="band brand" id="research">
+  <h2>An AI agent ran the experiments, day and night</h2>
+  <div class="split wide">
+    <figure class="runs">
+      <figcaption>Score out of 100 for 49 recorded runs, 15–17 December</figcaption>
+      <svg id="runs" role="img" aria-label="Scatter of 49 experiment scores. The best is 71.1; the same setup with another random seed scored 66.0."></svg>
+    </figure>
+    <div class="prose">
+      <p>Each run tests one idea. The agent edits the rewards, trains 4,096 simulated robots at once, then scores the result with a test it isn’t allowed to change. Better ideas stay. The rest are rolled back.</p>
+      <p>The best run scored 71.1. The same setup trained from a different random seed scored 66.0, so making good results repeatable comes before chasing a higher number.</p>
+      <p><a href="https://github.com/mrmilohd/chitrak-rl-new/blob/autoresearch/NOTES.md">Read the agent’s notes</a></p>
+    </div>
+  </div>
+  <div class="found">
+    <article><h3>The floor was launching the robot</h3><p>The starting pose sat 65 mm inside the ground, so physics threw Chitrak into the air at every reset. For a long time that looked like weak motors.</p></article>
+    <article><h3>Standing still paid well</h3><p>In one early run, 78% of the reward came from not turning. The robot had found that doing nothing was the safest way to score.</p></article>
+    <article><h3>The rear hips were hitting their stops</h3><p>At top speed, 18–30% of rear push-offs slammed a joint into its limit. A small penalty near the limit brought that to zero.</p></article>
+  </div>
+</section>
+
+<section class="band frames">
+  <h2>One policy, 27 commands</h2>
+  <p>Frames of the best run in NVIDIA Isaac Sim, taken from a replay of the full test.</p>
+  <ul id="frames"></ul>
+</section>
+
+<section class="band" id="robot">
+  <h2>Small enough to pick up</h2>
+  <div class="split wide">
+    <figure class="side">
+      <div class="draw">
+        <img src="assets/side.png" width="1600" height="1100" loading="lazy" alt="Side view of Chitrak standing.">
+        <svg id="dims" viewBox="0 0 1600 1100" aria-hidden="true"></svg>
+      </div>
+    </figure>
+    <dl class="specs">
+      <div><dt>Weight</dt><dd>1.30 kg</dd></div>
+      <div><dt>Joints</dt><dd>12, three per leg</dd></div>
+      <div><dt>Motor torque</dt><dd>2.5 N·m</dd></div>
+      <div><dt>Motor speed</dt><dd>8 rad/s</dd></div>
+      <div><dt>Top speed trained</dt><dd>0.5 m/s, any direction</dd></div>
+      <div><dt>Policy</dt><dd>41,100 parameters, 50 decisions a second</dd></div>
+    </dl>
+  </div>
+  <p class="aside">Motor strength isn’t the bottleneck. Standing uses about 9% of the available torque. What limits Chitrak is how fast each leg can swing forward for the next step.</p>
+</section>
+
+<section class="band ink" id="next">
+  <h2>Next, the real robot</h2>
+  <ol>
+    <li class="done"><b>Stand</b><p>Holds its height in simulation without drifting.</p><span>Done in simulation</span></li>
+    <li class="done"><b>Walk and turn</b><p>Forward, back, sideways, arcs and turns on the spot, all from one policy.</p><span>Done in simulation</span></li>
+    <li><b>Toughen up</b><p>Train with noisy sensors, changing friction and weight, and pushes. All of these are off today.</p><span>Next</span></li>
+    <li><b>Sense its own speed</b><p>The simulator tells the policy how fast the body is moving. The real robot has to estimate it.</p><span>Planned</span></li>
+    <li><b>Run on a Jetson Orin</b><p>Move the policy onto an onboard computer, so Chitrak makes its own decisions with no cable to a workstation.</p><span>Planned</span></li>
+    <li><b>Walk on real ground</b><p>Carry the trot from simulation to the physical robot.</p><span>The goal</span></li>
+  </ol>
+</section>
+
+<section class="band" id="team">
+  <h2>Built by students at IIT Roorkee</h2>
+  <div class="team">
+    <div><h3><a href="https://dsgiitr.in/">DSG</a></h3><p>Data Science Group, a student community working on machine learning and AI.</p></div>
+    <div><h3><a href="https://mars.iitr.ac.in/">MARS</a></h3><p>Models and Robotics Section. Chitrak’s design and its <a href="https://github.com/marsiitr/chitrak">ROS 2 software</a> come from here.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="band brand">
+  <p class="big"><a href="https://github.com/mrmilohd/chitrak-rl-new">Get the code on GitHub</a></p>
+  <p>Includes the robot model, training setup and every experiment log. Trained with <a href="https://github.com/isaac-sim/IsaacLab">Isaac Lab</a> and <a href="https://github.com/leggedrobotics/rsl_rl">RSL-RL</a>. 3D view made with <a href="https://threejs.org/">three.js</a>.</p>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

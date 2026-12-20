@@ -1,0 +1,17 @@
+<!DOCTYPE html><title>Side view render</title>
+<!-- Renders assets/side.png: 1600 x 1100, 2800 px per metre, torso origin at (860, 330). -->
+<style>body{margin:0;background:#fff}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { loadRobot } from '../robot.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(1600, 1100); document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0xffffff);
+const { root } = await loadRobot('../assets/'); root.position.z = 0; s.add(root);
+s.add(new THREE.HemisphereLight(0xffffff, 0x9a958a, 1.5));
+const k = new THREE.DirectionalLight(0xffffff, 1.9); k.position.set(0.6, -1, 1.4); s.add(k);
+const P = 2800, c = new THREE.OrthographicCamera(-860 / P, 740 / P, 330 / P, -770 / P, 0.01, 5);
+c.up.set(0, 0, 1); c.position.set(0, -2, 0); c.lookAt(0, 0, 0);
+r.render(s, c); document.title = 'done';
+</script>

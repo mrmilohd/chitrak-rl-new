@@ -1,0 +1,101 @@
+:root{color-scheme:light;--brand:#119cf8;--ink:#0b1520;--paper:#fff;--soft:#4d5965;--line:#d2d9e0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd,figure,ol{margin:0;padding:0}
+h1,h2,.big,.figures dd{font-stretch:118%;font-weight:800;letter-spacing:-.02em;line-height:1.04;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,56px);max-width:17em;margin-bottom:clamp(28px,4vw,56px)}
+h3{font-size:20px;line-height:1.25;font-weight:700;margin-bottom:8px}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1.5px}
+a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+img{max-width:100%;height:auto;display:block}
+.band{padding:clamp(56px,8vw,120px) max(5vw,18px)}
+.brand{background:var(--brand)}
+.ink{background:var(--ink);color:var(--paper)}
+
+.hero{position:relative;background:var(--brand);height:max(100svh,680px);display:flex;flex-direction:column;overflow:hidden}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#stage:active{cursor:grabbing}
+.hero>:not(canvas){position:relative;pointer-events:none}
+.hero a,.hero button{pointer-events:auto}
+nav{display:flex;gap:20px;align-items:center;padding:20px max(5vw,18px);font-weight:600}
+nav a{text-decoration:none;padding:8px 0}
+nav a:hover{text-decoration:underline}
+nav .org{font-weight:800;font-stretch:118%;font-size:19px}
+nav .links{margin-left:auto;display:flex;gap:26px}
+.intro{padding:clamp(4px,1.5vw,20px) max(5vw,18px) 0}
+h1{font-size:clamp(64px,13.5vw,208px);font-stretch:125%;font-weight:900;letter-spacing:-.045em;line-height:.86;margin-left:-.04em}
+.intro p{font-size:clamp(18px,1.7vw,23px);line-height:1.35;font-weight:500;max-width:25em;margin-top:clamp(14px,1.8vw,26px)}
+.console{margin-top:auto;padding:0 max(5vw,18px) 24px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:18px 48px;align-items:end}
+#pads{display:grid;grid-template-columns:repeat(3,minmax(0,112px));gap:6px}
+#pads button{font-family:inherit;font-size:15px;font-weight:600;line-height:1.1;min-height:46px;padding:6px 8px;border:0;border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}
+#pads button:hover{background:#dcf0fe}
+#pads button[aria-pressed=true]{background:var(--ink);color:#fff}
+#readout{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:flex-end}
+#readout dt{font-size:15px;font-weight:500}
+#readout dd{font-size:clamp(20px,1.7vw,27px);font-weight:800;font-stretch:106%;line-height:1.15;font-variant-numeric:tabular-nums}
+.note{grid-column:1/-1;font-size:14px;line-height:1.45;max-width:86ch}
+
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}
+.split.wide{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.prose p{max-width:36em}.prose p+p{margin-top:1em}
+figcaption{font-weight:600;margin-bottom:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:baseline;margin-bottom:22px}
+.track{grid-column:1/-1;grid-row:2;height:34px;background:#e9eef2}
+.track i{display:block;height:100%;background:#8b98a5}
+.now .track i{background:var(--brand)}
+.row b{font-size:22px;font-weight:800}
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(24px,5vw,72px);margin-top:clamp(40px,6vw,88px);border-top:4px solid var(--ink);padding-top:26px}
+.figures div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.figures dd{font-size:clamp(60px,9vw,136px);line-height:.95;margin-bottom:12px}
+.figures dt{max-width:20em}
+
+#runs{display:block;width:100%;height:clamp(300px,36vw,460px);overflow:visible}
+#runs text{font:500 14px Archivo,Arial,sans-serif;fill:var(--ink)}
+#runs .tag{font-weight:800;font-size:17px}
+.found{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,64px);margin-top:clamp(40px,6vw,80px);border-top:4px solid var(--ink);padding-top:26px}
+
+.frames{background:#05070c;color:#fff}
+.frames h2{margin-bottom:16px}.frames p{max-width:38em}
+#frames{list-style:none;margin:clamp(28px,4vw,48px) 0 0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:20px 8px;font-size:14px;line-height:1.3}
+#frames i{display:block;aspect-ratio:4/3;background:url(assets/isaac-frames.jpg) 0 0/900% 300%;margin-bottom:8px}
+
+.draw{position:relative}
+.draw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.draw line{stroke:var(--ink);stroke-width:3}
+.draw text{font:700 36px Archivo,Arial,sans-serif;fill:var(--ink)}
+.specs div{border-top:1px solid var(--line);padding:14px 0}
+.specs div:first-child{border-top:4px solid var(--ink)}
+.specs dt{color:var(--soft);font-size:15px}
+.specs dd{font-size:clamp(20px,1.9vw,26px);font-weight:700;line-height:1.25}
+.aside{font-size:clamp(19px,1.9vw,25px);line-height:1.4;max-width:34em;margin-top:clamp(28px,4vw,56px)}
+
+ol{list-style:none}
+ol li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 11em;gap:6px 40px;padding:24px 0;border-top:1px solid #33414f;align-items:baseline}
+ol b{font-size:clamp(22px,2.4vw,32px);font-weight:800;font-stretch:112%;line-height:1.15}
+ol p{color:#c9d3dc}
+ol span{font-weight:600;text-align:right;color:var(--brand)}
+ol .done span{color:#c9d3dc}
+
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,4vw,64px)}
+.team h3{font-size:26px;font-weight:800}
+.big{font-size:clamp(32px,6vw,84px);margin-bottom:24px}
+footer p:last-child{max-width:44em}
+
+@media(max-width:860px){
+  nav .links a:not(:last-child){display:none}
+  .split,.split.wide,.found,.team{grid-template-columns:minmax(0,1fr)}
+  .console{grid-template-columns:minmax(0,1fr);gap:14px}
+  #pads{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+  #readout dt{font-size:14px}
+  .hero{height:max(100svh,880px)}
+  #frames{grid-template-columns:repeat(3,minmax(0,1fr))}
+  ol li{grid-template-columns:minmax(0,1fr)}
+  ol span{text-align:left}
+  .draw text{font-size:52px}
+}
+@media(max-width:560px){.figures{gap:20px 14px}.figures dt{font-size:15px;line-height:1.35}.figures dd{font-size:52px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hero.flat{background:var(--brand) url(assets/poster.jpg) center/cover}

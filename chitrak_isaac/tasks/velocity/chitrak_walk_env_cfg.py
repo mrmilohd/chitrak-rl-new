@@ -22,9 +22,23 @@ unless there is a physical or geometric reason to rescale it, and each such
 rescale is stated.
 """
 
+from isaaclab.managers import CurriculumTermCfg as CurrTerm
+from isaaclab.managers import EventTermCfg as EventTerm
+from isaaclab.managers import ObservationTermCfg as ObsTerm
+from isaaclab.managers import RewardTermCfg as RewTerm
+from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils.configclass import configclass  # IsaacLab 3.0: moved out of isaaclab.utils
 
 from .mdp.commands import TurnInPlaceVelocityCommandCfg
+from .mdp.curriculums import anneal_command_attr, anneal_reward_param
+from .mdp.observations import gait_clock, randomize_gait_phase
+from .mdp.rewards import (
+    foot_tip_slide,
+    rear_foot_x_limit,
+    stand_still_joint_deviation,
+    stand_still_vel_l1,
+    trot_contact_schedule,
+)
 
 from .chitrak_flat_env_cfg import ChitrakFlatEnvCfg
 
@@ -57,15 +71,13 @@ from .chitrak_flat_env_cfg import ChitrakFlatEnvCfg
 # under a 0.1 m/s command still collected 85% of the tracking ceiling, and
 # uniform sampling kept generating those small commands. With the range bounded
 # away from zero, standing still is never near-optimal.
-LIN_VEL_X_MIN = 0.0  # m/s  (2026-07-28: widened 0.15 -> 0.0 by request; everything
-# else identical to the best run 2026-07-27_19-58-09, the Go2-originals config.)
-LIN_VEL_X_MAX = 0.5  # m/s  (2026-07-28: 0.25 -> 0.5 -> 0.3 -> 0.5; span 0.0-0.5)
-LIN_VEL_Y = 0.3  # m/s  (2026-07-28: lateral axis on, one-sided 0.0-0.3)
-# Foot turning radius is sqrt(0.1034^2 + 0.076^2) = 0.128 m, so 0.5 rad/s is only
-# ~0.064 m/s of foot speed -- the same conservative band as the linear range.
-# Go2's stock +-1.0 would be ~0.128 m/s, borderline defensible, but there is no
-# reason to spend the margin.
-ANG_VEL_Z = 0.5  # rad/s
+# Full omnidirectional v2 command box (-0.5..0.5 on all three axes).
+# Safe from oscillation exploits because trot_contact_schedule actively drives stepping
+# and mean |v| ~ 0.38 m/s gives <0.2% reward for standing still at std=0.15.
+LIN_VEL_X_MIN = -0.5  # m/s
+LIN_VEL_X_MAX = 0.5   # m/s
+LIN_VEL_Y = 0.5       # m/s
+ANG_VEL_Z = 1.0       # rad/s  (train +-1.0 so policy learns real rotation while keeping yaw std=0.15/w=2)
 
 
 @configclass
@@ -104,6 +116,80 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         self.curriculum.action_rate_l2_kc = None
         self.curriculum.flat_orientation_l2_kc = None
         self.curriculum.terrain_levels = None  # already None for flat; explicit
+        # Exp Q1 (Supervisor Pass 6 #1 — BUG-FIX KEEP SHOT):
+        #  1. Fix critical body_lin_vel_w (CoM) -> body_link_lin_vel_w (knee origin) bug in
+        #     foot_tip_slide (15.2x selectivity vs 2.3x; kills 8.9x phantom walking tax) + gate OFF
+        #     at stops, ramped -1e-5 -> -0.30 over iters 300..550.
+        #  2. Add standing-only stand_still_dof_vel_l2 (-0.05) to kill Stop 2/3 twist chatter.
+        #  3. Keep proven N1/O1 core: dof_pos_limits=-2.0, 2.5 Hz trot, constant action_rate=-0.03,
+        #     resampling=(5,8), lin/ang/still polish over iters 300..550.
+        # Exp AG2 (Pass 23 #3): post-escape flat_orientation_l2 (-2.5 -> -3.5 over 300..550) to fix Q1's -0.071 turn pitch & yaw deficit.
+        self.curriculum.flat_orient_anneal = CurrTerm(
+            func=anneal_reward_param,
+            params={
+                "term_name": "flat_orientation_l2",
+                "param_name": "weight",
+                "start_val": -2.5,
+                "end_val": -3.5,
+                "start_iter": 300,
+                "end_iter": 550,
+            },
+        )
+        self.curriculum.foot_tip_slide_anneal = CurrTerm(
+            func=anneal_reward_param,
+            params={
+                "term_name": "foot_tip_slide",
+                "param_name": "weight",
+                "start_val": -1.0e-5,
+                "end_val": -0.30,
+                "start_iter": 300,
+                "end_iter": 550,
+            },
+        )
+        self.curriculum.track_lin_std_anneal = CurrTerm(
+            func=anneal_reward_param,
+            params={
+                "term_name": "track_lin_vel_xy_exp",
+                "param_name": "std",
+                "start_val": 0.20,
+                "end_val": 0.12,
+                "start_iter": 300,
+                "end_iter": 550,
+            },
+        )
+        self.curriculum.track_ang_w_anneal = CurrTerm(
+            func=anneal_reward_param,
+            params={
+                "term_name": "track_ang_vel_z_exp",
+                "param_name": "weight",
+                "start_val": 2.0,
+                "end_val": 2.8,
+                "start_iter": 300,
+                "end_iter": 550,
+            },
+        )
+        self.curriculum.rel_standing_anneal = CurrTerm(
+            func=anneal_command_attr,
+            params={
+                "command_name": "base_velocity",
+                "attr_name": "rel_standing_envs",
+                "start_val": 0.02,
+                "end_val": 0.06,
+                "start_iter": 300,
+                "end_iter": 550,
+            },
+        )
+        self.curriculum.stand_still_vel_anneal = CurrTerm(
+            func=anneal_reward_param,
+            params={
+                "term_name": "stand_still_vel_l1",
+                "param_name": "weight",
+                "start_val": -2.0,
+                "end_val": -3.5,
+                "start_iter": 300,
+                "end_iter": 550,
+            },
+        )
 
         # ================= REWARDS: Go2 stock values =================
         # weights straight from Go2's rough+flat config
@@ -166,11 +252,62 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         self.rewards.lin_vel_z_l2.weight = -2.0
         self.rewards.ang_vel_xy_l2.weight = -0.05
         self.rewards.dof_torques_l2.weight = -2.0e-4
-        self.rewards.dof_acc_l2.weight = -2.5e-7
-        self.rewards.action_rate_l2.weight = -0.01  # was -0.05 (standing tweak)
+        # Exp B (jitter/chatter): turndiag on f0544d2 showed 25 Hz Nyquist peak on fast turns/arcs
+        # (wobble_sd=0.050 straight, 0.091 fast arcs; torque_sat=0.091-0.121) with action_rate_l2 + dof_acc_l2
+        # totalling only 2.2% of positive reward (Go2 is ~6%). Scale 2.5x / 3x to suppress 10-25 Hz chatter.
+        self.rewards.dof_acc_l2.weight = -6.25e-7
+        self.rewards.action_rate_l2.weight = -0.03  # keep -0.03 (ramping to -0.05 hurt still & lin)
         self.rewards.flat_orientation_l2.weight = -2.5  # was -10.0 (standing tweak)
-        self.rewards.feet_air_time.weight = 0.25
-        self.rewards.undesired_contacts = None  # Go2 disables this too
+        # Proven in N1 & O1: soft joint-limit penalty (soft_factor=0.90) eliminates rear hip_pitch q=0 hard stops.
+        self.rewards.dof_pos_limits.weight = -2.0
+        # Exp AH1 (Pass 24 #1 on AG2 70.420 keep base): iter-0 body-frame rear_foot_x_limit (-2.0)
+        # paired with deleting toxic iter-0 stand_still_dof_vel_l2=-0.05 -> 0% collapse + zero iter-100 stall!
+        self.rewards.rear_foot_x_limit = RewTerm(
+            func=rear_foot_x_limit,
+            weight=-2.0,
+            params={
+                "x_max": -0.12,
+                "asset_cfg": SceneEntityCfg("robot", body_names=["bl_calf_link", "br_calf_link"]),
+            },
+        )
+        self.rewards.feet_air_time = None
+        self.rewards.trot_contact_schedule = RewTerm(
+            func=trot_contact_schedule,
+            weight=1.0,
+            params={
+                "sensor_cfg_a": SceneEntityCfg("contact_forces", body_names=["fr_calf_link", "bl_calf_link"]),
+                "sensor_cfg_b": SceneEntityCfg("contact_forces", body_names=["fl_calf_link", "br_calf_link"]),
+                "command_name": "base_velocity",
+                "freq": 2.5,
+                "duty": 0.55,
+            },
+        )
+        self.rewards.undesired_contacts = None
+        # Square up after stopping (Claude 2026-12-15): penalise deviation from the default pose only when the command is zero.
+        self.rewards.stand_still_joint_deviation = RewTerm(
+            func=stand_still_joint_deviation, weight=-0.75,
+            params={"command_name": "base_velocity", "asset_cfg": SceneEntityCfg("robot", joint_names=".*")},
+        )
+        # Exp D2 (still & braking at 2% standing): crisp deceleration to zero on moving->stop
+        # transitions without raising rel_standing_envs above 0.02 (zero while moving).
+        self.rewards.stand_still_vel_l1 = RewTerm(
+            func=stand_still_vel_l1,
+            weight=-2.0,
+            params={"command_name": "base_velocity"},
+        )
+        # Exp AH1 (Pass 24 #1): deleted iter-0 stand_still_dof_vel_l2=-0.05 (eliminates AF2's 150-iter sdv=-0.20 stall!).
+        # Exp Q1: EXACT body_link_lin_vel_w STL foot-tip slip penalty (gated OFF at stops; -1e-5 -> -0.30).
+        self.rewards.foot_tip_slide = RewTerm(
+            func=foot_tip_slide,
+            weight=-1.0e-5,
+            params={
+                "sensor_cfg": SceneEntityCfg("contact_forces", body_names=".*_calf_link"),
+                "asset_cfg": SceneEntityCfg("robot", body_names=".*_calf_link"),
+                "command_name": "base_velocity",
+                "cmd_threshold": 0.05,
+                "force_threshold": 0.5,
+            },
+        )
 
         # --- the two reward params that MUST be rescaled, with reasons ---
         # (1) tracking kernel width. Go2 pairs std=sqrt(0.25)=0.5 with a +-1.0 m/s
@@ -195,11 +332,10 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         #     at std=0.1 -- effectively nothing, so there was no gradient to climb.
         #     std=0.15 restores a real slope in the "starting to move" region while
         #     still paying a statue only 17%.
-        self.rewards.track_lin_vel_xy_exp.params["std"] = 0.15
-        #     ang: the yaw command is now pinned to 0 (one axis at a time), so this
-        #     term acts purely as a mild anti-spin penalty in reward clothing. std
-        #     kept at 0.25; its weight is what was reduced, above.
-        self.rewards.track_ang_vel_z_exp.params["std"] = 0.25
+        # Widened lin std 0.15 -> 0.20 (from 1655) so tracking cleanly escapes v=0 under entropy_coef=0.005.
+        self.rewards.track_lin_vel_xy_exp.params["std"] = 0.20
+        # Keep yaw std=0.15 / weight=2.0 (std=0.10/w=3 in 1647b doubled torque saturation and yaw chatter).
+        self.rewards.track_ang_vel_z_exp.params["std"] = 0.15
 
         # (2) feet_air_time threshold. The reward is
         #         (last_air_time - threshold) * first_contact
@@ -217,10 +353,10 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         #     lifting a foot -- the specific behaviour that is missing -- it must be
         #     positive for a real stride. 0.05 s of flight is ~1/4 of the swing
         #     phase at a 2.5 Hz gait, so anything resembling a step now pays.
-        self.rewards.feet_air_time.params["threshold"] = 0.05
+        # feet_air_time replaced by trot_contact_schedule above.
 
         # ================= COMMANDS: plain, no heading controller =================
-        self.commands.base_velocity.rel_standing_envs = 0.02  # Go2 stock
+        self.commands.base_velocity.rel_standing_envs = 0.02  # back to Go2 stock: 0.10 cost tracking in 1340 and 1505b
         # heading_command=True (Go2 stock) OVERWRITES ang_vel_z with an internal
         # heading controller driven by ranges.heading (+-pi), so ranges.ang_vel_z
         # is silently ignored. "Basic commands" means the yaw command IS the yaw
@@ -228,20 +364,9 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         self.commands.base_velocity.heading_command = False
         self.commands.base_velocity.rel_heading_envs = 0.0
         self.commands.base_velocity.ranges.lin_vel_x = (LIN_VEL_X_MIN, LIN_VEL_X_MAX)
-        # one-sided 0.0..+LIN_VEL_Y, not +-: same reasoning as lin_vel_x's lower
-        # bound -- a symmetric range makes the mean command zero, which a frozen
-        # robot collects reward for under the instantaneous tracking kernel.
-        self.commands.base_velocity.ranges.lin_vel_y = (0.0, LIN_VEL_Y)
-        # yaw pinned to zero for now -- one new axis at a time, same reasoning as
-        # lin_vel_y. A uniform +-0.5 range meant the average |command| was 0.25, at
-        # which a frozen robot collected 37% of the angular term for free; that was
-        # 78% of all reward it earned. Turning comes back once forward walking works.
-        # 2026-08-03: (0.0, 0.0) -> (0.0, 0.2) rad/s. Yaw was pinned at zero, so the
-        # policy was never rewarded for turning and could not: a commanded 0.5 rad/s
-        # produced ~0.02-0.15 measured (see run_results/). One-sided like the other
-        # axes, for the same reason -- a symmetric range halves the average |command|
-        # and lets an oscillating policy score without net rotation.
-        self.commands.base_velocity.ranges.ang_vel_z = (0.0, 0.2)
+        # Symmetric full-box lateral & yaw commands (+-0.5 on all 3 axes for v2).
+        self.commands.base_velocity.ranges.lin_vel_y = (-LIN_VEL_Y, LIN_VEL_Y)
+        self.commands.base_velocity.ranges.ang_vel_z = (-ANG_VEL_Z, ANG_VEL_Z)
 
         # ---- STATIONARY TURNING ----------------------------------------------
         # Stock UniformVelocityCommand samples each axis independently, so a pure
@@ -256,22 +381,23 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         _old = self.commands.base_velocity
         self.commands.base_velocity = TurnInPlaceVelocityCommandCfg(
             asset_name=_old.asset_name,
-            resampling_time_range=_old.resampling_time_range,
+            # Exp D2: resample every 5-8s (was 10s = only 1 transition per 20s episode) so the policy
+            # practices moving->stop and cross-axis command transitions 2.5x more often.
+            resampling_time_range=(5.0, 8.0),
             debug_vis=_old.debug_vis,
             heading_command=_old.heading_command,
             heading_control_stiffness=_old.heading_control_stiffness,
             rel_standing_envs=_old.rel_standing_envs,
             rel_heading_envs=_old.rel_heading_envs,
             ranges=_old.ranges,
-            # 5%: a deliberately light touch -- raises pure-rotation experience from
-            # ~1% (stock independent sampling) to 5%, while leaving 95% of experience
-            # on the forward task, which track_lin_vel_xy_exp (weight 2.5) still pays
-            # most for. Raise if in-place turning stays weak.
-            rel_turn_in_place_envs=0.05,
+            # 15%: now that the trot clock lifts feet during turn-in-place, give
+            # pure rotation 15% of envs alongside sharpened yaw std=0.10.
+            rel_turn_in_place_envs=0.15,
             # Bounded away from zero on purpose: drawing from ranges.ang_vel_z
             # (0.0, 0.2) would let a "turning" env sample wz~0, which is just a
             # standing env and teaches nothing about rotation.
-            turn_in_place_ang_vel_z=(0.10, 0.20),
+            turn_in_place_ang_vel_z=(0.10, 1.00),
+            turn_in_place_symmetric=True,
         )
 
         # ================= ALL NOISE OFF (deliberate, temporary) =================
@@ -284,6 +410,10 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         # exact state; giving the policy the same clean feedback removes a variable
         # rather than adding one.
         self.observations.policy.enable_corruption = False
+        self.observations.policy.gait_clock = ObsTerm(
+            func=gait_clock,
+            params={"command_name": "base_velocity", "freq": 2.5},
+        )
 
         # Reset randomization: spawn deterministically. Domain randomization is
         # already fully off upstream (physics_material, add_base_mass,
@@ -291,6 +421,8 @@ class ChitrakWalkEnvCfg(ChitrakFlatEnvCfg):
         # this pose jitter was the last remaining source of per-episode
         # variability. reset_robot_joints is already (1.0, 1.0), i.e. the exact
         # default pose.
+        # Random gait start phase per episode (root cause of the fixed front-left bias, see mdp/observations.py).
+        self.events.randomize_gait_phase = EventTerm(func=randomize_gait_phase, mode="reset")
         self.events.reset_base.params["pose_range"] = {
             "x": (0.0, 0.0),
             "y": (0.0, 0.0),
@@ -381,6 +513,10 @@ class ChitrakWalkEnvCfg_PLAY(ChitrakWalkEnvCfg):
         self.scene.num_envs = 50
         self.scene.env_spacing = 2.5
         self.observations.policy.enable_corruption = False
+        self.observations.policy.gait_clock = ObsTerm(
+            func=gait_clock,
+            params={"command_name": "base_velocity", "freq": 2.5},
+        )
         self.events.base_external_force_torque = None
         self.events.push_robot = None
         # one steady forward command so the replay video is readable instead of

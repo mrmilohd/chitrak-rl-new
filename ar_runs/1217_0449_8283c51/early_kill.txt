@@ -1,0 +1,24 @@
+EARLY KILL at 500: {
+ "scorer_version": 2,
+ "score": 47.521,
+ "parts": {
+  "lin": 0.6795,
+  "yaw": 0.1801,
+  "still": 0.5865,
+  "gait": 0.9392,
+  "sym": 0.2531,
+  "straight": 0.1091,
+  "alive": 1.0
+ },
+ "asymmetry": {
+  "mirror_pairs": [
+   {
+    "cmd": [
+     0.0,
+     -0.25,
+     0.0
+    ],
+    "err_xy_orig": 0.027838002890348434,
+    "err_xy_mirror": 0.027088424190878868,
+    "err_wz_orig": 0.1483159065246582,
+  

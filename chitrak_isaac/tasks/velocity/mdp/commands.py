@@ -61,11 +61,15 @@ class TurnInPlaceVelocityCommand(UniformVelocityCommand):
 
         # Draw yaw from a dedicated range. Reusing ranges.ang_vel_z would let a
         # turn-in-place env sample wz ~ 0, i.e. an all-zero command, which is a
-        # standing env -- not a turning one. Bound it away from zero.
+        # standing env -- not a turning one. Bound magnitude away from zero.
         lo, hi = self.cfg.turn_in_place_ang_vel_z
-        self.vel_command_b[turn_ids, 2] = torch.empty(
-            turn_ids.numel(), device=self.device
-        ).uniform_(lo, hi)
+        mag = torch.empty(turn_ids.numel(), device=self.device).uniform_(lo, hi)
+        if self.cfg.turn_in_place_symmetric:
+            sign = torch.where(
+                torch.rand(turn_ids.numel(), device=self.device) < 0.5, -1.0, 1.0
+            )
+            mag = mag * sign
+        self.vel_command_b[turn_ids, 2] = mag
 
         # A turn-in-place env must not also be a standing env, or _update_command
         # would zero the yaw command we just set.
@@ -87,8 +91,11 @@ class TurnInPlaceVelocityCommandCfg(UniformVelocityCommandCfg):
     """
 
     turn_in_place_ang_vel_z: tuple[float, float] = MISSING
-    """Yaw range for turn-in-place envs, bounded AWAY FROM ZERO.
+    """Yaw magnitude range for turn-in-place envs, bounded AWAY FROM ZERO.
 
     Kept separate from ``ranges.ang_vel_z`` so these envs always get a meaningful
     rotation instead of occasionally sampling ~0 and degenerating into standing.
     """
+
+    turn_in_place_symmetric: bool = False
+    """If True, randomly negate the turn-in-place yaw command with p=0.5."""

@@ -1,6 +1,13 @@
 from isaaclab.utils.configclass import configclass  # IsaacLab 3.0: moved out of isaaclab.utils
 
-from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
+from isaaclab_rl.rsl_rl import (
+    RslRlMLPModelCfg,
+    RslRlOnPolicyRunnerCfg,
+    RslRlPpoAlgorithmCfg,
+    RslRlSymmetryCfg,
+)
+
+from ..mdp.symmetry import compute_symmetric_states
 
 
 # Direct port of isaaclab_tasks/.../config/go2/agents/rsl_rl_ppo_cfg.py.
@@ -218,4 +225,15 @@ class ChitrakWalkPPORunnerCfg(ChitrakStandPPORunnerCfg):
         # then the command range, kernel widths, damping and spawn pose have all
         # changed, so it is a genuinely new test.
         self.actor.distribution_cfg.init_std = 1.0
-        self.algorithm.entropy_coef = 0.01
+        # 0.005 (from 1655): breaks the action_std=0.27 floor -> sharper tracking and lower chatter.
+        self.algorithm.entropy_coef = 0.005
+
+        # Exact L/R mirror symmetry augmentation + mirror loss (v2-Exp 2).
+        # Doubles sample efficiency across +-0.5 omnidirectional box and enforces
+        # L/R duty & joint mirror-equivariance; lighter coeff=0.5 avoids slowing yaw.
+        self.algorithm.symmetry_cfg = RslRlSymmetryCfg(
+            use_data_augmentation=True,
+            use_mirror_loss=True,
+            mirror_loss_coeff=0.5,
+            data_augmentation_func=compute_symmetric_states,
+        )

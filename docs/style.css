@@ -51,9 +51,8 @@ figcaption{font-weight:600;margin-bottom:18px}
 .figures dd{font-size:clamp(60px,9vw,136px);line-height:.95;margin-bottom:12px}
 .figures dt{max-width:20em}
 
-#runs{display:block;width:100%;height:clamp(300px,36vw,460px);overflow:visible}
-#runs text{font:500 14px Archivo,Arial,sans-serif;fill:var(--ink)}
-#runs .tag{font-weight:800;font-size:17px}
+#errors .track{height:22px;background:#0b152026}
+#errors .track i{background:#fff}
 .found{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,64px);margin-top:clamp(40px,6vw,80px);border-top:4px solid var(--ink);padding-top:26px}
 
 .frames{background:#05070c;color:#fff}

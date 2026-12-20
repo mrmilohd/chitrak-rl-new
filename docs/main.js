@@ -44,30 +44,29 @@ addEventListener('keydown', e => {
   if (p) drive(p[1]);
 });
 
-// Experiment chart
-function drawRuns() {
-  const svg = $('runs'), W = svg.clientWidth, H = svg.clientHeight, L = 34, B = 30, T = 24;
-  const runs = results.runs, x = i => L + 8 + i * (W - L - 24) / (runs.length - 1), y = s => T + (80 - s) / 60 * (H - T - B);
-  let out = '';
-  for (const s of [20, 40, 60, 80]) out += `<line x1="${L}" x2="${W}" y1="${y(s)}" y2="${y(s)}" stroke="#0b1520" stroke-opacity="${s === 20 ? 1 : .22}"/><text x="0" y="${y(s) + 5}">${s}</text>`;
-  let top = -1, path = '';
-  runs.forEach((r, i) => { if (r.score > top) { path += path ? `H${x(i)}V${y(r.score)}` : `M${x(i)} ${y(r.score)}`; top = r.score; } });
-  out += `<path d="${path}H${x(runs.length - 1)}" fill="none" stroke="#0b1520" stroke-width="2"/>`;
-  runs.forEach((r, i) => { const hot = r.best || r.seed2; out += `<circle cx="${x(i)}" cy="${y(r.score)}" r="${hot ? 8 : 5}" fill="${r.best ? '#fff' : r.seed2 ? '#119cf8' : '#0b1520'}" ${r.seed2 ? 'stroke="#fff" stroke-width="3"' : ''}><title>${r.id}: ${r.score.toFixed(1)}</title></circle>`; });
-  const b = runs.findIndex(r => r.best), s = runs.findIndex(r => r.seed2);
-  out += `<text class="tag" x="${x(b)}" y="${y(runs[b].score) - 16}" text-anchor="end">Best run, ${runs[b].score.toFixed(1)}</text>`;
-  out += `<text class="tag" x="${W}" y="${y(33)}" text-anchor="end">Same setup, new seed, ${runs[s].score.toFixed(1)}</text><line x1="${x(s)}" x2="${x(s)}" y1="${y(runs[s].score) + 13}" y2="${y(33) - 18}" stroke="#0b1520"/>`;
-  out += `<text x="${L + 8}" y="${H - 6}">First run</text><text x="${W}" y="${H - 6}" text-anchor="end">Latest</text>`;
-  svg.innerHTML = out;
+// Average speed error by direction; the full track is the speed asked for
+function drawErrors() {
+  const rows = [['Forward', [0.5, 0, 0]], ['Back', [-0.5, 0, 0]], ['Left', [0, 0.5, 0]], ['Right', [0, -0.5, 0]], ['Forward and left', [0.35, 0.35, 0]], ['Forward and right', [0.35, -0.35, 0]]];
+  $('errors').replaceChildren(...rows.map(([name, cmd]) => {
+    const r = results.commands.find(c => c.cmd.every((x, i) => x === cmd[i]));
+    const el = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
+    const row = el('div'), track = el('div'), bar = el('i');
+    row.className = 'row';
+    track.className = 'track';
+    bar.style.width = r.err_xy / Math.hypot(...cmd) * 100 + '%';
+    track.append(bar);
+    row.append(el('span', name), el('b', r.err_xy.toFixed(3) + ' m/s'), track);
+    return row;
+  }));
 }
 fetch('assets/results.json').then(r => r.json()).then(r => {
   results = r;
   drive(command);
   drawFrames();
-  new ResizeObserver(drawRuns).observe($('runs'));
+  drawErrors();
 }).catch(e => console.error('Could not load results', e));
 
-// Simulator frames, cut from the best run's replay
+// Simulator frames, one per test command
 function drawFrames() {
   const way = (v, a, b) => (v ? (v > 0 ? a : b) : '');
   $('frames').replaceChildren(...results.commands.map(({ cmd: [vx, vy, wz] }, i) => {

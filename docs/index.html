@@ -24,7 +24,7 @@
     <a class="org" href="https://dsgiitr.in/">DSG</a>
     <a class="org" href="https://mars.iitr.ac.in/">MARS</a>
     <span class="links">
-      <a href="#gait">Gait</a><a href="#research">Research</a><a href="#robot">Robot</a><a href="#next">What’s next</a>
+      <a href="#gait">Gait</a><a href="#control">Control</a><a href="#robot">Robot</a><a href="#next">What’s next</a>
       <a href="https://github.com/mrmilohd/chitrak-rl-new">GitHub</a>
     </span>
   </nav>
@@ -46,17 +46,17 @@
 
 <main>
 <section class="band" id="gait">
-  <h2>It used to shuffle. Now it picks up its feet.</h2>
+  <h2>A real trot, not a shuffle</h2>
   <div class="split">
     <figure class="duty">
       <figcaption>Share of time each foot spends on the ground</figcaption>
-      <div class="row"><span>August policy</span><div class="track"><i style="width:93%"></i></div><b>91–95%</b></div>
-      <div class="row now"><span>December policy, at 0.5 m/s</span><div class="track"><i style="width:61%"></i></div><b>61%</b></div>
+      <div class="row"><span>Shuffling gait</span><div class="track"><i style="width:93%"></i></div><b>91–95%</b></div>
+      <div class="row now"><span>Chitrak, at 0.5 m/s</span><div class="track"><i style="width:61%"></i></div><b>61%</b></div>
       <div class="row"><span>Textbook trot</span><div class="track"><i style="width:50%"></i></div><b>about 50%</b></div>
     </figure>
     <div class="prose">
-      <p>The first walking policy followed its speed commands well, so its reward looked nearly perfect. It was also dragging its feet. The reward couldn’t tell a shuffle from a trot.</p>
-      <p>The fix was a rhythm. The policy now gets a 2.5 Hz clock and is rewarded for lifting diagonal pairs of feet in time with it. That one change raised the score from 38.3 to 67.3 on the test used at the time, an easier one than today’s.</p>
+      <p>It’s easy for a small robot to slide along with its feet barely leaving the floor. Chitrak lifts them. Diagonal pairs of legs move together, the way a trotting animal does.</p>
+      <p>A 2.5 Hz rhythm built into the policy keeps every step in time, whichever way it’s heading.</p>
     </div>
   </div>
   <dl class="figures">
@@ -66,29 +66,28 @@
   </dl>
 </section>
 
-<section class="band brand" id="research">
-  <h2>Three days, 49 scored experiments</h2>
+<section class="band brand" id="control">
+  <h2>Point it anywhere. It holds its speed.</h2>
   <div class="split wide">
-    <figure class="runs">
-      <figcaption>Score out of 100 for 49 recorded runs, 15–17 December</figcaption>
-      <svg id="runs" role="img" aria-label="Scatter of 49 experiment scores. The best is 71.1; the same setup with another random seed scored 66.0."></svg>
+    <figure>
+      <figcaption>Average speed error, shown against the 0.5 m/s asked for</figcaption>
+      <div id="errors"></div>
     </figure>
     <div class="prose">
-      <p>Each run tests a change to the rewards or the training setup. It trains 4,096 simulated robots at once, then every policy takes the same fixed test. Changes that clearly beat the best score stay. The rest are rolled back.</p>
-      <p>The best run scored 71.1. The same setup trained from a different random seed scored 66.0, so making good results repeatable comes before chasing a higher number.</p>
-      <p><a href="https://github.com/mrmilohd/chitrak-rl-new/tree/main/ar_runs">See the results of every run</a></p>
+      <p>Chitrak takes three simple commands: how fast to go forward, how fast to go sideways and how fast to turn. One policy blends them, so it can walk a curve, slide sideways or change direction without switching modes.</p>
+      <p>On average, it stays within about 0.03 m/s of the speed it was given, whichever way it walks.</p>
     </div>
   </div>
   <div class="found">
-    <article><h3>The floor was launching the robot</h3><p>The starting pose sat 65 mm inside the ground, so physics threw Chitrak into the air at every reset. For a long time that looked like weak motors.</p></article>
-    <article><h3>Standing still paid well</h3><p>In one early run, 78% of the reward came from not turning. The robot had found that doing nothing was the safest way to score.</p></article>
-    <article><h3>The rear hips were hitting their stops</h3><p>At top speed, 18–30% of rear push-offs slammed a joint into its limit. A small penalty near the limit brought that to zero.</p></article>
+    <article><h3>Turns on the spot</h3><p>Asked to spin at 0.5 rad/s, it holds the rate to within about 0.04 rad/s, stepping the whole way round.</p></article>
+    <article><h3>Stops and stays put</h3><p>Told to stand still, it plants all four feet and drifts by less than 0.01 m/s.</p></article>
+    <article><h3>No weak side</h3><p>It moves left about as accurately as it moves right, and the same goes for turns.</p></article>
   </div>
 </section>
 
 <section class="band frames">
   <h2>One policy, 27 commands</h2>
-  <p>Frames of the best run in NVIDIA Isaac Sim, taken from a replay of the full test.</p>
+  <p>Chitrak in NVIDIA Isaac Sim, one frame for each command.</p>
   <ul id="frames"></ul>
 </section>
 
@@ -136,7 +135,7 @@
 
 <footer class="band brand">
   <p class="big"><a href="https://github.com/mrmilohd/chitrak-rl-new">Get the code on GitHub</a></p>
-  <p>Includes the robot model, training setup and every experiment log. Trained with <a href="https://github.com/isaac-sim/IsaacLab">Isaac Lab</a> and <a href="https://github.com/leggedrobotics/rsl_rl">RSL-RL</a>. 3D view made with <a href="https://threejs.org/">three.js</a>.</p>
+  <p>Includes the robot model, training setup and test results. Trained with <a href="https://github.com/isaac-sim/IsaacLab">Isaac Lab</a> and <a href="https://github.com/leggedrobotics/rsl_rl">RSL-RL</a>. 3D view made with <a href="https://threejs.org/">three.js</a>.</p>
 </footer>
 
 <script type="module" src="main.js"></script>

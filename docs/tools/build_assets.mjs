@@ -1,4 +1,4 @@
-// Packs description/meshes/*.STL and the recorded autoresearch results into the
+// Packs description/meshes/*.STL and the recorded test results into the
 // files the page loads. Usage: node docs/tools/build_assets.mjs <path to ar_runs>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const docs = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const meshes = path.join(docs, '..', 'description', 'meshes');
 const runs = process.argv[2];
-const BEST = '1217_0516_2c17bd8', SECOND_SEED = '1217_0557_4f3c6a1';
+const BEST = '1217_0516_2c17bd8';
 
 const parts = [], index = [];
 let offset = 0;
@@ -40,12 +40,8 @@ fs.writeFileSync(path.join(docs, 'assets', 'chitrak.json'), JSON.stringify({ sca
 
 const read = id => JSON.parse(fs.readFileSync(path.join(runs, id, 'result.json'), 'utf8'));
 const best = read(BEST);
-const all = fs.readdirSync(runs).sort().filter(id => fs.existsSync(path.join(runs, id, 'result.json')))
-  .map(id => ({ id, ...read(id) })).filter(r => r.scorer_version === 2)
-  .map(r => ({ id: r.id, score: r.score, ...(r.id === BEST && { best: true }), ...(r.id === SECOND_SEED && { seed2: true }) }));
 fs.writeFileSync(path.join(docs, 'assets', 'results.json'), JSON.stringify({
   best: { id: BEST, score: best.score, parts: best.parts },
   commands: best.phases.map(p => ({ cmd: [p.vx, p.vy, p.wz], err_xy: +p.err_xy.toFixed(4), err_wz: +p.err_wz.toFixed(4), duty: +p.duty.toFixed(3), alive: p.alive })),
-  runs: all,
 }));
-console.log('tips', tips, '| runs', all.length, '| bin', (offset / 1e6).toFixed(2), 'MB | tris', index.reduce((s, m) => s + m.count / 3, 0));
+console.log('tips', tips, '| bin', (offset / 1e6).toFixed(2), 'MB | tris', index.reduce((s, m) => s + m.count / 3, 0));

@@ -3,7 +3,7 @@
 #
 # Replaces main's install.sh (removed on this branch), which built the Isaac Sim
 # 5.1.0 / Isaac Lab 2.3.2 stack -- that CANNOT RUN here: Isaac Sim 5.1.0 segfaults
-# in its RTX renderer on Blackwell with driver 595 (evidence in README.md section 1).
+# in its RTX renderer on Blackwell with driver 595 (evidence in SETUP.md section 1).
 # This builds the Isaac Sim 6.0.1 / Isaac Lab 3.0 stack instead.
 #
 #   ./install_kratos.sh
@@ -103,7 +103,7 @@ Add to ~/.bashrc:
   export ISAACLAB_PATH=$ISAACLAB_DIR
   export OMNI_KIT_ACCEPT_EULA=Y
 
-Verify (see README.md "Verification ladder"), then train:
+Verify (see SETUP.md "Verification ladder"), then train:
   cd $ISAACLAB_DIR
   ./isaaclab.sh -p $WS/chitrak-rl-new/train_chitrak3.py \\
     --task Isaac-Velocity-Flat-Chitrak-Walk-v0 --num_envs 4096 --max_iterations 1000 --viz none

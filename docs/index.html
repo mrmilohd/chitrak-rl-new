@@ -67,16 +67,16 @@
 </section>
 
 <section class="band brand" id="research">
-  <h2>An AI agent ran the experiments, day and night</h2>
+  <h2>Three days, 49 scored experiments</h2>
   <div class="split wide">
     <figure class="runs">
       <figcaption>Score out of 100 for 49 recorded runs, 15–17 December</figcaption>
       <svg id="runs" role="img" aria-label="Scatter of 49 experiment scores. The best is 71.1; the same setup with another random seed scored 66.0."></svg>
     </figure>
     <div class="prose">
-      <p>Each run tests one idea. The agent edits the rewards, trains 4,096 simulated robots at once, then scores the result with a test it isn’t allowed to change. Better ideas stay. The rest are rolled back.</p>
+      <p>Each run tests a change to the rewards or the training setup. It trains 4,096 simulated robots at once, then every policy takes the same fixed test. Changes that clearly beat the best score stay. The rest are rolled back.</p>
       <p>The best run scored 71.1. The same setup trained from a different random seed scored 66.0, so making good results repeatable comes before chasing a higher number.</p>
-      <p><a href="https://github.com/mrmilohd/chitrak-rl-new/blob/autoresearch/NOTES.md">Read the agent’s notes</a></p>
+      <p><a href="https://github.com/mrmilohd/chitrak-rl-new/tree/main/ar_runs">See the results of every run</a></p>
     </div>
   </div>
   <div class="found">

@@ -150,7 +150,7 @@ This is the single biggest known gap between the current setup and anything depl
 |---|---|---|
 | `observations.policy.enable_corruption` | **`False`** | Isaac Lab's default noise is scaled for Go2: `base_lin_vel ±0.1 m/s`, `base_ang_vel ±0.2 rad/s`, `joint_vel ±1.5 rad/s` (19% of Chitrak's 8 rad/s limit). While standing still the true base velocity is ~0, so that input was **pure noise**. The validated PID reads exact state; giving the policy the same clean feedback removed a variable rather than adding one. |
 | `events.reset_base` `pose_range` | `x/y/yaw = (0,0)` | Deterministic spawn. With all DR already off, this jitter was the last source of per-episode variability. `reset_robot_joints` is `(1.0, 1.0)` — the exact default pose. |
-| `events.physics_material` | `None` | Originally disabled for a **T4 GPU-tensor deadlock that does not occur on this hardware** (see README §1). |
+| `events.physics_material` | `None` | Originally disabled for a **T4 GPU-tensor deadlock that does not occur on this hardware** (see SETUP.md §1). |
 | `events.add_base_mass` | `None` | Same. |
 | `events.base_external_force_torque` | `None` | Same. |
 | `events.push_robot` | `None` | Same. |
@@ -321,5 +321,5 @@ robot       chitrak_isaac/robots/chitrak.py
 train       train_chitrak3.py          eval/video  drive_chitrak.py
 videos      run_results/run2..run5/full_sequence.mp4   (52 s, 13 commands, not committed)
 W&B         aaditya_b-iit-roorkee / chitrak-locomotion
-setup       README.md (stack, install, gotchas) · CLAUDE.md (session handoff)
+setup       SETUP.md (stack, install, gotchas) · CLAUDE.md (session handoff)
 ```

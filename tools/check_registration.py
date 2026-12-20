@@ -4,7 +4,7 @@ Run via:  ./isaaclab.sh -p tools/check_registration.py
 
 The simulation app is launched FIRST — importing chitrak_isaac and resolving its
 configs before Isaac Sim's USD runtime is up aborts the process inside
-libusd_tf.so. Same ordering constraint as train_chitrak3.py; see README §5.
+libusd_tf.so. Same ordering constraint as train_chitrak3.py; see SETUP.md §5.
 """
 
 import sys

@@ -1,7 +1,7 @@
 # Chitrak on kratos — session handoff
 
 Quadruped locomotion RL. 1.3 kg, 12 DOF, Isaac Lab + RSL-RL PPO.
-This file is the short version; `README.md` has the full detail and the reasoning.
+This file is the short version; `SETUP.md` has the full detail and the reasoning.
 
 > **`CLAUDE1.md` in `$HOME` is OBSOLETE.** It describes the Lightning AI / Tesla T4 setup
 > (Python 3.11, Isaac Sim 5.1.0, `/teamspace/...` paths). None of it applies here.
@@ -29,7 +29,7 @@ export ISAACLAB_PATH=$HOME/chitrak_ws/IsaacLab3 OMNI_KIT_ACCEPT_EULA=Y
 on Blackwell + driver 595 (proven by A/B: same probe, 5.1.0 → SIGSEGV exit 139, 6.0.1 → clean,
 1260 physics steps/s). 5.1.0 targets driver 580 / CUDA 12.8 / Python 3.11; 6.0.1 targets
 595.58.03+ / CUDA 13 / Python 3.12 — which is this box. Every "Python 3.11 only / numpy<2 /
-pypi.nvidia.com" rule in the old docs **inverts** here. See README §1.
+pypi.nvidia.com" rule in the old docs **inverts** here. See SETUP.md §1.
 
 ---
 
@@ -131,6 +131,6 @@ numpy 2.x · rough/flat variants.
 
 - Videos → `run_results/runN/`, **not committed** (`.gitignore` has `*.mp4`); regenerate from a checkpoint
 - `main` branch is the T4 stack and does **not** run here; its removed files are recoverable with
-  `git show main:<file>`
+  `git show 21bd5a5:<file>`
 - Don't act on single-run readings — instantaneous end-of-phase velocities (especially uncommanded
   yaw) swing a lot run to run. Compare at matched fall rates, not matched iteration.

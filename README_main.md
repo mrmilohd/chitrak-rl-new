@@ -1,4 +1,8 @@
-# Chitrak — Locomotion RL on Isaac Lab
+# Chitrak on the old stack (Isaac Sim 5.1.0, Tesla T4)
+
+> Kept for the robot facts, reward design and root-cause analysis, which still apply. Its install and
+> launch commands do not: those files were removed and live in commit `21bd5a5`. For current
+> instructions, see [`README.md`](README.md) and [`SETUP.md`](SETUP.md).
 
 Training walk and stand policies for **Chitrak**, a 1.3 kg 12-DOF quadruped from
 [MARS, IIT Roorkee](https://github.com/marsiitr/chitrak), in NVIDIA Isaac Lab with RSL-RL PPO.

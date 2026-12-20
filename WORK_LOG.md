@@ -5,7 +5,7 @@ MARS, IIT Roorkee.
 
 This document is the **record of work done**: the platform migration, the diagnostic methodology,
 the tooling built, and every experiment run. Configuration values and their justifications live in
-[`EXPERIMENTS.md`](EXPERIMENTS.md); setup instructions in [`README.md`](README.md).
+[`EXPERIMENTS.md`](EXPERIMENTS.md); setup instructions in [`SETUP.md`](SETUP.md).
 
 ---
 
@@ -541,7 +541,7 @@ pre-existing gait-quality problem.
 | `WORK_LOG.md` | this | Record of work done |
 
 The repository was also made **standalone**: the eight Isaac Sim 5.1.0-era files that cannot run on
-this hardware were removed (recoverable from `main` via `git show main:<file>`), and every
+this hardware were removed (recoverable from `main` via `git show 21bd5a5:<file>`), and every
 instruction was checked to ensure no doc points at a file that no longer exists.
 
 ---

@@ -42,7 +42,7 @@ _pre.add_argument("--cam_height", type=float, default=0.7, help="camera height a
 _pre.add_argument("--fps", type=int, default=50)
 _args, _ = _pre.parse_known_args()
 
-# App up BEFORE the Chitrak configs resolve — see README §5.
+# App up BEFORE the Chitrak configs resolve — see SETUP.md §5.
 sys.path.insert(0, str(_REPO))
 from isaaclab.app import AppLauncher  # noqa: E402
 

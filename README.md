@@ -97,6 +97,7 @@ Motor speed is the limit, not torque: standing uses about 9% of the available to
 
 ## Credits
 
-Robot and ROS 2 software: [MARS, IIT Roorkee](https://github.com/marsiitr/chitrak). Built with
+Reinforcement learning: [DSG, IIT Roorkee](https://dsgiitr.in/). Robotics and ROS 2 software:
+[MARS, IIT Roorkee](https://github.com/marsiitr/chitrak). Built with
 [Isaac Lab](https://github.com/isaac-sim/IsaacLab) and
 [RSL-RL](https://github.com/leggedrobotics/rsl_rl). The task began from Isaac Lab's Unitree Go2 setup.
